@@ -2,20 +2,20 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-package vistas;
+package vista;
 
 /**
  *
  * @author elias
  */
-public class FormularioCita extends javax.swing.JFrame {
+public class FormularioAtención extends javax.swing.JFrame {
     
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FormularioCita.class.getName());
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FormularioAtención.class.getName());
 
     /**
-     * Creates new form FormularioCita
+     * Creates new form FormularioAtención
      */
-    public FormularioCita() {
+    public FormularioAtención() {
         initComponents();
     }
 
@@ -66,7 +66,7 @@ public class FormularioCita extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new FormularioCita().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new FormularioAtención().setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

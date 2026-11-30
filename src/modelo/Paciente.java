@@ -4,74 +4,96 @@
  */
 package modelo;
 
+import java.time.LocalDate;
+
 /**
  *
  * @author elias
  */
 public class Paciente {
-    private String Nombredelpaciente;
-    private String Apellidodelpaciente;
-    private int DNIdelpaciente;
-    private int Telefonodelpaciente;
-    private int Fechadenacimiento;
+    private String dni;
+    private String nombres;
+    private String apellidos;
+    private LocalDate fechaNacimiento;
+    private String sexo;
+    private String Telefono;
+    private String direccion;
+    private String seguro;
 
-    public Paciente(String Nombredelpaciente, String Apellidodelpaciennte, int DNIdelpaciente, int Telefonodelpaciente, int Fechadenacimiento) {
-        this.Nombredelpaciente = Nombredelpaciente;
-        this.Apellidodelpaciente = Apellidodelpaciennte;
-        this.DNIdelpaciente = DNIdelpaciente;
-        this.Telefonodelpaciente = Telefonodelpaciente;
-        this.Fechadenacimiento = Fechadenacimiento;
+    public Paciente(String dni, String nombres, String apellidos, LocalDate fechaNacimiento, String sexo, String Telefono, String direccion, String seguro) {
+        this.dni = dni;
+        this.nombres = nombres;
+        this.apellidos = apellidos;
+        this.fechaNacimiento = fechaNacimiento;
+        this.sexo = sexo;
+        this.Telefono = Telefono;
+        this.direccion = direccion;
+        this.seguro = seguro;
     }
 
-    public String getNombredelpaciente() {
-        return Nombredelpaciente;
+    public String getDni() {
+        return dni;
     }
 
-    public void setNombredelpaciente(String Nombredelpaciente) {
-        this.Nombredelpaciente = Nombredelpaciente;
+    public void setDni(String dni) {
+        this.dni = dni;
     }
 
-    public String getApellidodelpaciennte() {
-        return Apellidodelpaciente;
+    public String getNombres() {
+        return nombres;
     }
 
-    public void setApellidodelpaciennte(String Apellidodelpaciennte) {
-        this.Apellidodelpaciente = Apellidodelpaciennte;
+    public void setNombres(String nombres) {
+        this.nombres = nombres;
     }
 
-    public int getDNIdelpaciente() {
-        return DNIdelpaciente;
+    public String getApellidos() {
+        return apellidos;
     }
 
-    public void setDNIdelpaciente(int DNIdelpaciente) {
-        this.DNIdelpaciente = DNIdelpaciente;
+    public void setApellidos(String apellidos) {
+        this.apellidos = apellidos;
     }
 
-    public int getTelefonodelpaciente() {
-        return Telefonodelpaciente;
+    public LocalDate getFechaNacimiento() {
+        return fechaNacimiento;
     }
 
-    public void setTelefonodelpaciente(int Telefonodelpaciente) {
-        this.Telefonodelpaciente = Telefonodelpaciente;
+    public void setFechaNacimiento(LocalDate fechaNacimiento) {
+        this.fechaNacimiento = fechaNacimiento;
     }
 
-    public int getFechadenacimiento() {
-        return Fechadenacimiento;
+    public String getSexo() {
+        return sexo;
     }
 
-    public void setFechadenacimiento(int Fechadenacimiento) {
-        this.Fechadenacimiento = Fechadenacimiento;
+    public void setSexo(String sexo) {
+        this.sexo = sexo;
     }
 
+    public String getTelefono() {
+        return Telefono;
+    }
+
+    public void setTelefono(String Telefono) {
+        this.Telefono = Telefono;
+    }
+
+    public String getDireccion() {
+        return direccion;
+    }
+
+    public void setDireccion(String direccion) {
+        this.direccion = direccion;
+    }
+
+    public String getSeguro() {
+        return seguro;
+    }
+
+    public void setSeguro(String seguro) {
+        this.seguro = seguro;
+    }
     
-    public void mostrardatos(){
-        
-        System.out.println("=======DATOS DEL PACIENTE=======");
-        System.out.println("Nombre del paciente: " + Nombredelpaciente);
-        System.out.println("Apellido de paciente: " + Apellidodelpaciente);
-        System.out.println("DNI del paciente; " + DNIdelpaciente);
-        System.out.println("Fecha de nacimiento: " + Fechadenacimiento);
-        System.out.println("Telefono del paiente: " + Telefonodelpaciente);
-        
-    }
+    
 }
