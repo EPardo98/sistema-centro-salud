@@ -4,6 +4,8 @@
  */
 package servicio;
 
+import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -114,7 +116,18 @@ public class ReporteService {
                         Collectors.counting()
                 ));
     }
-
+    
+    public List<Cita> filtrarCitas(LocalDate fecha, String estado) {
+    return citaRepo.obtenerTodas().stream()
+            .filter(c -> fecha == null || c.getFecha().equals(fecha))
+            .filter(c -> estado == null || estado.isBlank()
+                    || "Todos".equalsIgnoreCase(estado)
+                    || "TODAS".equalsIgnoreCase(estado)
+                    || c.getEstado().equalsIgnoreCase(estado.trim()))
+            .sorted(Comparator.comparing(Cita::getFecha).thenComparing(Cita::getHora))
+            .collect(Collectors.toList());
+}
+    
     public List<Atencion> obtenerAtenciones() {
         return atencionRepo.obtenerTodas();
     }

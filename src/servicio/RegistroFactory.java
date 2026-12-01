@@ -57,12 +57,12 @@ public class RegistroFactory {
     
     // Crear cita
     public static Cita crearCita(Paciente paciente, Doctor doctor, 
-            LocalDate fecha, LocalTime hora, String motivo){
+            LocalDate fecha, LocalTime hora, String motivo, String prioridad){
         
         String codigo = String.format("CIT-%03d", contadorCita++);
         
         return new Cita(codigo, paciente, doctor, fecha, hora, motivo, 
-                Cita.ESTADO_PROGRAMADA);
+                prioridad, Cita.ESTADO_PROGRAMADA);
     }
     
     // Crear atencion

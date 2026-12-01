@@ -22,20 +22,27 @@ public class DoctorRepositorio {
     private DoctorRepositorio(){
         // Datos iniciales de las especialidades básicas
         EspecialidadRepositorio espRepo = EspecialidadRepositorio.getInstancia();
-        Especialidad medGeneral = espRepo.buscarPorNombre("Medicina general");
+        Especialidad medGeneral1 = espRepo.buscarPorNombre("Medicina general");
+        Especialidad medGeneral2 = espRepo.buscarPorNombre("Medicina general");
         Especialidad pediatria = espRepo.buscarPorNombre("Pediatría");
         Especialidad enfermeria = espRepo.buscarPorNombre("Enfermería");
+        Especialidad obstetricia = espRepo.buscarPorNombre("Obstetricia");
         
-        if (medGeneral != null){
-            doctores.add(RegistroFactory.crearDoctor("40112233", "Elena", "Rojas Vargas", "976000111", medGeneral));
+        if (medGeneral1 != null){
+            doctores.add(RegistroFactory.crearDoctor("40112233", "Elena", "Rojas Vargas", "976000111", medGeneral1));
         }
-        
+        if (medGeneral1 != null){
+            doctores.add(RegistroFactory.crearDoctor("41154874", "Roberto", "Cardenas Rojdas", "993859881", medGeneral2));
+        }
         if (pediatria != null){
             doctores.add(RegistroFactory.crearDoctor("41223344", "Marco", "Quispe Huamán", "976000222", pediatria));
         }
         
         if (enfermeria != null){
             doctores.add(RegistroFactory.crearDoctor("09752231", "Leonarda", "Llamocca", "976000222", enfermeria));
+        }
+        if (obstetricia != null){
+            doctores.add(RegistroFactory.crearDoctor("77166940", "Tania", "Huamani Quispe", "915059730", obstetricia));
         }
     }
     

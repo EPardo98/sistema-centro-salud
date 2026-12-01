@@ -16,6 +16,25 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 import modelo.Paciente;
+import controllers.CitaController;
+import controllers.DoctorController;
+import java.awt.Color;
+import java.awt.Component;
+import java.time.LocalTime;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableCellRenderer;
+import modelo.Cita;
+import modelo.Doctor;
+import servicio.ProteccionDatos;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.JPanel;
 
 public class FormularioPaciente extends JFrame {
 
@@ -27,9 +46,18 @@ public class FormularioPaciente extends JFrame {
     private final PacienteController pacienteController;
     private final ReporteController reporteController;
     private DefaultTableModel modeloTablaPacientes;
+    private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
+    private final DoctorController doctorController;
+    private final CitaController citaController;
+    private DefaultTableModel modeloTablaCitas;
 
     public FormularioPaciente() {
         initComponents();
+        configurarLayoutResponsivo();
+        setMinimumSize(new Dimension(1020, 650));
+        setTitle("SIGES - Rural | Centro de Salud Santa Rosa");
+        setLocationRelativeTo(null);
+        // ... resto de tu constructor igual
         setTitle("SIGES - Rural | Centro de Salud Santa Rosa");
         setLocationRelativeTo(null);
 
@@ -39,6 +67,9 @@ public class FormularioPaciente extends JFrame {
         configurarTablaPacientes();
         configurarEventosPacientes();
         actualizarTablaPacientes();
+        this.doctorController = new DoctorController();
+        this.citaController = new CitaController();
+        configurarPestanaCitas();
     }
 
     private void configurarTablaPacientes() {
@@ -128,6 +159,37 @@ public class FormularioPaciente extends JFrame {
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
         jPanel2 = new javax.swing.JPanel();
+        jLabel16 = new javax.swing.JLabel();
+        jLabel17 = new javax.swing.JLabel();
+        jPanel9 = new javax.swing.JPanel();
+        jLabel18 = new javax.swing.JLabel();
+        jLabel19 = new javax.swing.JLabel();
+        jLabel20 = new javax.swing.JLabel();
+        jLabel21 = new javax.swing.JLabel();
+        jLabel22 = new javax.swing.JLabel();
+        jLabel23 = new javax.swing.JLabel();
+        jLabel24 = new javax.swing.JLabel();
+        jLabel25 = new javax.swing.JLabel();
+        cboCitaPaciente = new javax.swing.JComboBox<>();
+        cboCitaDoctor = new javax.swing.JComboBox<>();
+        txtCitaHora = new javax.swing.JTextField();
+        txtCitaMotivo = new javax.swing.JTextField();
+        cboCitaPrioridad = new javax.swing.JComboBox<>();
+        txtCitaFecha = new javax.swing.JTextField();
+        btnProgramarCita = new javax.swing.JButton();
+        btnAtenderCita = new javax.swing.JButton();
+        btnCancelarCita = new javax.swing.JButton();
+        jPanel10 = new javax.swing.JPanel();
+        jLabel26 = new javax.swing.JLabel();
+        txtFiltroFechaCita = new javax.swing.JTextField();
+        jLabel27 = new javax.swing.JLabel();
+        cboFiltroEstadoCita = new javax.swing.JComboBox<>();
+        lblConteoCitas = new javax.swing.JLabel();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        tblCitas = new javax.swing.JTable();
+        lblDetalleCita = new javax.swing.JLabel();
+        btnHoyCita = new javax.swing.JButton();
+        btnRefrescarCitas = new javax.swing.JButton();
         jPanel3 = new javax.swing.JPanel();
         jPanel4 = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
@@ -264,7 +326,7 @@ public class FormularioPaciente extends JFrame {
                 .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jButton1)
                     .addComponent(jButton2))
-                .addContainerGap(21, Short.MAX_VALUE))
+                .addContainerGap(48, Short.MAX_VALUE))
         );
 
         jPanel7.setBackground(new java.awt.Color(255, 255, 255));
@@ -293,26 +355,28 @@ public class FormularioPaciente extends JFrame {
                 .addGroup(jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 586, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(jPanel7Layout.createSequentialGroup()
-                        .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(8, 8, 8)
+                        .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtBuscarPacientes, javax.swing.GroupLayout.PREFERRED_SIZE, 228, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(txtBuscarPacientes, javax.swing.GroupLayout.PREFERRED_SIZE, 222, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(16, Short.MAX_VALUE))
         );
         jPanel7Layout.setVerticalGroup(
             jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel7Layout.createSequentialGroup()
-                .addContainerGap(10, Short.MAX_VALUE)
+                .addGap(11, 11, 11)
                 .addGroup(jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel3)
                     .addComponent(txtBuscarPacientes, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 359, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                .addContainerGap())
         );
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         jLabel1.setText("Pacientes");
 
+        jLabel2.setForeground(new java.awt.Color(153, 153, 153));
         jLabel2.setText("Registro y busqueda de pacientes del centro de salud");
 
         javax.swing.GroupLayout jPanel8Layout = new javax.swing.GroupLayout(jPanel8);
@@ -361,15 +425,247 @@ public class FormularioPaciente extends JFrame {
 
         jTabbedPane1.addTab("Pacientes", jPanel1);
 
+        jLabel16.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        jLabel16.setText("Citas médicas");
+
+        jLabel17.setForeground(new java.awt.Color(153, 153, 153));
+        jLabel17.setText("Programación y seguimientos de citas de 30 minutos");
+
+        jPanel9.setBackground(new java.awt.Color(255, 255, 255));
+
+        jLabel18.setText("Nueva cita");
+
+        jLabel19.setForeground(new java.awt.Color(153, 153, 153));
+        jLabel19.setText("Duración: 30 min");
+
+        jLabel20.setText("Paciente *");
+
+        jLabel21.setText("Profesional *");
+
+        jLabel22.setText("Fecha *");
+
+        jLabel23.setText("Hora * (HH:mm)");
+
+        jLabel24.setText("Motivo *");
+
+        jLabel25.setText("Prioridad");
+
+        txtCitaHora.setText("09:00");
+
+        cboCitaPrioridad.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Baja", "Media", "Alta" }));
+
+        btnProgramarCita.setBackground(new java.awt.Color(29, 152, 149));
+        btnProgramarCita.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnProgramarCita.setForeground(new java.awt.Color(255, 255, 255));
+        btnProgramarCita.setText("Programar cita");
+
+        btnAtenderCita.setBackground(new java.awt.Color(204, 204, 204));
+        btnAtenderCita.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnAtenderCita.setForeground(new java.awt.Color(255, 255, 255));
+        btnAtenderCita.setText("Atender");
+        btnAtenderCita.setEnabled(false);
+
+        btnCancelarCita.setBackground(new java.awt.Color(153, 153, 153));
+        btnCancelarCita.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnCancelarCita.setText("Cancelar cita");
+        btnCancelarCita.setEnabled(false);
+
+        javax.swing.GroupLayout jPanel9Layout = new javax.swing.GroupLayout(jPanel9);
+        jPanel9.setLayout(jPanel9Layout);
+        jPanel9Layout.setHorizontalGroup(
+            jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel9Layout.createSequentialGroup()
+                .addGap(17, 17, 17)
+                .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(jPanel9Layout.createSequentialGroup()
+                        .addComponent(jLabel18)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jLabel19, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel9Layout.createSequentialGroup()
+                        .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel20)
+                            .addComponent(jLabel25)
+                            .addComponent(jLabel24)
+                            .addComponent(jLabel23)
+                            .addComponent(jLabel22)
+                            .addComponent(jLabel21))
+                        .addGap(26, 26, 26)
+                        .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(cboCitaPaciente, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(cboCitaDoctor, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(txtCitaHora)
+                            .addComponent(txtCitaMotivo)
+                            .addComponent(cboCitaPrioridad, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(txtCitaFecha))))
+                .addGap(18, 18, 18))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel9Layout.createSequentialGroup()
+                .addContainerGap(115, Short.MAX_VALUE)
+                .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(btnAtenderCita, javax.swing.GroupLayout.PREFERRED_SIZE, 147, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnProgramarCita, javax.swing.GroupLayout.PREFERRED_SIZE, 148, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel9Layout.createSequentialGroup()
+                        .addComponent(btnCancelarCita, javax.swing.GroupLayout.PREFERRED_SIZE, 148, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(1, 1, 1)))
+                .addGap(109, 109, 109))
+        );
+        jPanel9Layout.setVerticalGroup(
+            jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel9Layout.createSequentialGroup()
+                .addGap(18, 18, 18)
+                .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel18)
+                    .addComponent(jLabel19))
+                .addGap(50, 50, 50)
+                .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel20)
+                    .addComponent(cboCitaPaciente, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel21)
+                    .addComponent(cboCitaDoctor, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel22)
+                    .addComponent(txtCitaFecha, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel23)
+                    .addComponent(txtCitaHora, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel24)
+                    .addComponent(txtCitaMotivo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel25)
+                    .addComponent(cboCitaPrioridad, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnProgramarCita)
+                .addGap(8, 8, 8)
+                .addComponent(btnAtenderCita)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnCancelarCita)
+                .addContainerGap(26, Short.MAX_VALUE))
+        );
+
+        jPanel10.setBackground(new java.awt.Color(255, 255, 255));
+
+        jLabel26.setText("Fecha:");
+
+        jLabel27.setText("Estado:");
+
+        cboFiltroEstadoCita.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Todos", "PROGRAMADA", "ATENDIDA", "CANCELADA" }));
+        cboFiltroEstadoCita.addActionListener(this::cboFiltroEstadoCitaActionPerformed);
+
+        lblConteoCitas.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lblConteoCitas.setText("0 cita (s)");
+        lblConteoCitas.setToolTipText("");
+
+        tblCitas.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane2.setViewportView(tblCitas);
+
+        lblDetalleCita.setForeground(new java.awt.Color(153, 153, 153));
+        lblDetalleCita.setText("Selecciona una cita para ver el detalle");
+
+        btnHoyCita.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnHoyCita.setText("Hoy");
+
+        btnRefrescarCitas.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnRefrescarCitas.setText("Refrescar");
+
+        javax.swing.GroupLayout jPanel10Layout = new javax.swing.GroupLayout(jPanel10);
+        jPanel10.setLayout(jPanel10Layout);
+        jPanel10Layout.setHorizontalGroup(
+            jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel10Layout.createSequentialGroup()
+                .addGroup(jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel10Layout.createSequentialGroup()
+                        .addGroup(jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel10Layout.createSequentialGroup()
+                                .addContainerGap()
+                                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 623, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(jPanel10Layout.createSequentialGroup()
+                                .addGap(12, 12, 12)
+                                .addComponent(jLabel26)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(txtFiltroFechaCita, javax.swing.GroupLayout.PREFERRED_SIZE, 99, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnHoyCita, javax.swing.GroupLayout.PREFERRED_SIZE, 60, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(jLabel27)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(cboFiltroEstadoCita, javax.swing.GroupLayout.PREFERRED_SIZE, 94, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(0, 2, Short.MAX_VALUE))
+                    .addGroup(jPanel10Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addGroup(jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblDetalleCita, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel10Layout.createSequentialGroup()
+                                .addGap(0, 0, Short.MAX_VALUE)
+                                .addComponent(lblConteoCitas, javax.swing.GroupLayout.PREFERRED_SIZE, 86, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnRefrescarCitas)))))
+                .addContainerGap())
+        );
+        jPanel10Layout.setVerticalGroup(
+            jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel10Layout.createSequentialGroup()
+                .addGap(15, 15, 15)
+                .addGroup(jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel26)
+                    .addComponent(txtFiltroFechaCita, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel27)
+                    .addComponent(cboFiltroEstadoCita, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblConteoCitas)
+                    .addComponent(btnHoyCita)
+                    .addComponent(btnRefrescarCitas))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblDetalleCita)
+                .addContainerGap())
+        );
+
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 1034, Short.MAX_VALUE)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel16)
+                            .addComponent(jLabel17))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addComponent(jPanel9, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(jPanel10, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 484, Short.MAX_VALUE)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addGap(9, 9, 9)
+                .addComponent(jLabel16)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jLabel17)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 9, Short.MAX_VALUE)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(jPanel10, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jPanel9, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap())
         );
 
         jTabbedPane1.addTab("Citas", jPanel2);
@@ -382,7 +678,7 @@ public class FormularioPaciente extends JFrame {
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 484, Short.MAX_VALUE)
+            .addGap(0, 511, Short.MAX_VALUE)
         );
 
         jTabbedPane1.addTab("Atenciones", jPanel3);
@@ -395,7 +691,7 @@ public class FormularioPaciente extends JFrame {
         );
         jPanel4Layout.setVerticalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 484, Short.MAX_VALUE)
+            .addGap(0, 511, Short.MAX_VALUE)
         );
 
         jTabbedPane1.addTab("Reportes", jPanel4);
@@ -447,7 +743,7 @@ public class FormularioPaciente extends JFrame {
                 .addComponent(jPanel5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addContainerGap())
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(12, Short.MAX_VALUE)
+                .addContainerGap(80, Short.MAX_VALUE)
                 .addComponent(jTabbedPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 1034, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
         );
@@ -467,6 +763,10 @@ public class FormularioPaciente extends JFrame {
     private void txtNombresActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNombresActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtNombresActionPerformed
+
+    private void cboFiltroEstadoCitaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cboFiltroEstadoCitaActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cboFiltroEstadoCitaActionPerformed
     
     /**
      * @param args the command line arguments
@@ -494,6 +794,15 @@ public class FormularioPaciente extends JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAtenderCita;
+    private javax.swing.JButton btnCancelarCita;
+    private javax.swing.JButton btnHoyCita;
+    private javax.swing.JButton btnProgramarCita;
+    private javax.swing.JButton btnRefrescarCitas;
+    private javax.swing.JComboBox<Object> cboCitaDoctor;
+    private javax.swing.JComboBox<Object> cboCitaPaciente;
+    private javax.swing.JComboBox<String> cboCitaPrioridad;
+    private javax.swing.JComboBox<String> cboFiltroEstadoCita;
     private javax.swing.JComboBox<String> cboSeguro;
     private javax.swing.JComboBox<String> cboSexo;
     private javax.swing.JButton jButton1;
@@ -505,7 +814,19 @@ public class FormularioPaciente extends JFrame {
     private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel15;
+    private javax.swing.JLabel jLabel16;
+    private javax.swing.JLabel jLabel17;
+    private javax.swing.JLabel jLabel18;
+    private javax.swing.JLabel jLabel19;
     private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel20;
+    private javax.swing.JLabel jLabel21;
+    private javax.swing.JLabel jLabel22;
+    private javax.swing.JLabel jLabel23;
+    private javax.swing.JLabel jLabel24;
+    private javax.swing.JLabel jLabel25;
+    private javax.swing.JLabel jLabel26;
+    private javax.swing.JLabel jLabel27;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
@@ -517,6 +838,7 @@ public class FormularioPaciente extends JFrame {
     private javax.swing.JMenu jMenu2;
     private javax.swing.JMenuBar jMenuBar1;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
@@ -524,13 +846,22 @@ public class FormularioPaciente extends JFrame {
     private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
+    private javax.swing.JPanel jPanel9;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JTabbedPane jTabbedPane1;
+    private javax.swing.JLabel lblConteoCitas;
+    private javax.swing.JLabel lblDetalleCita;
+    private javax.swing.JTable tblCitas;
     private javax.swing.JTable tblPacientes;
     private javax.swing.JTextField textApellidos;
     private javax.swing.JTextField txtBuscarPacientes;
+    private javax.swing.JTextField txtCitaFecha;
+    private javax.swing.JTextField txtCitaHora;
+    private javax.swing.JTextField txtCitaMotivo;
     private javax.swing.JTextField txtDireccion;
     private javax.swing.JTextField txtDni;
+    private javax.swing.JTextField txtFiltroFechaCita;
     private javax.swing.JTextField txtNacimiento;
     private javax.swing.JTextField txtNombres;
     private javax.swing.JTextField txtTelefono;
@@ -557,6 +888,7 @@ public class FormularioPaciente extends JFrame {
             );
 
             actualizarTablaPacientes();
+            cargarCombosCita();
             limpiarFormularioPaciente();
 
             JOptionPane.showMessageDialog(
@@ -595,4 +927,322 @@ public class FormularioPaciente extends JFrame {
         cboSeguro.setSelectedIndex(0);
         txtDni.requestFocus();
     }
+    
+    private void configurarPestanaCitas() {
+        // 1. Configurar columnas de la tabla (incluye Código en la col 0 para identificar la cita)
+        modeloTablaCitas = new DefaultTableModel(
+                new Object[]{"Código", "Hora", "Fecha", "Paciente", "Profesional", "Motivo", "Prioridad", "Estado"}, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int fila, int columna) {
+                return false;
+            }
+        };
+        tblCitas.setModel(modeloTablaCitas);
+
+        // Colorear columna "Estado" (índice 7) como en el diseño
+        tblCitas.getColumnModel().getColumn(7).setCellRenderer(new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value,
+                    boolean isSelected, boolean hasFocus, int row, int column) {
+                Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                if (!isSelected && value != null) {
+                    String estado = value.toString();
+                    if (Cita.ESTADO_ATENDIDA.equalsIgnoreCase(estado)) {
+                        c.setBackground(new Color(212, 245, 223));
+                        c.setForeground(new Color(20, 110, 50));
+                    } else if (Cita.ESTADO_CANCELADA.equalsIgnoreCase(estado)) {
+                        c.setBackground(new Color(250, 219, 216));
+                        c.setForeground(new Color(150, 40, 30));
+                    } else {
+                        c.setBackground(Color.WHITE);
+                        c.setForeground(new Color(30, 90, 150));
+                    }
+                }
+                return c;
+            }
+        });
+
+        // 2. Formato protegido en el combo de Pacientes: "Apellidos, Nombres · ****DNI"
+        cboCitaPaciente.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value,
+                    int index, boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                if (value instanceof Paciente p) {
+                    setText(p.getApellidos() + ", " + p.getNombres()
+                            + " · " + ProteccionDatos.enmascararDni(p.getDni()));
+                }
+                return this;
+            }
+        });
+
+        // 3. Valores iniciales
+        String hoy = LocalDate.now().format(FORMATO_FECHA);
+        txtCitaFecha.setText(hoy);
+        txtCitaHora.setText("09:00");
+        btnAtenderCita.setEnabled(false);
+        btnCancelarCita.setEnabled(false);
+
+        cargarCombosCita();
+        actualizarTablaCitas();
+
+        // 4. Eventos de botones y filtros
+        btnProgramarCita.addActionListener(e -> programarCita());
+        btnCancelarCita.addActionListener(e -> cancelarCitaSeleccionada());
+        btnAtenderCita.addActionListener(e -> irAAtenderCitaSeleccionada());
+
+        btnHoyCita.addActionListener(e -> {
+            txtFiltroFechaCita.setText(LocalDate.now().format(FORMATO_FECHA));
+            actualizarTablaCitas();
+        });
+        btnRefrescarCitas.addActionListener(e -> {
+            txtFiltroFechaCita.setText("");
+            cboFiltroEstadoCita.setSelectedIndex(0);
+            actualizarTablaCitas();
+        });
+        cboFiltroEstadoCita.addActionListener(e -> actualizarTablaCitas());
+
+        // Recargar combos automáticamente al entrar a la pestaña Citas
+        jTabbedPane1.addChangeListener(e -> {
+            if (jTabbedPane1.getSelectedComponent() == jPanel2) {
+                cargarCombosCita();
+                actualizarTablaCitas();
+            }
+        });
+
+        // Evento al seleccionar una fila de la tabla de citas
+        tblCitas.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                actualizarSeleccionCita();
+            }
+        });
+    }
+
+    private void cargarCombosCita() {
+        Paciente pacSeleccionado = (cboCitaPaciente.getSelectedItem()
+                instanceof Paciente p) ? p : null;
+        Doctor docSeleccionado = (cboCitaDoctor.getSelectedItem()
+                instanceof Doctor d) ? d : null;
+
+        cboCitaPaciente.removeAllItems();
+        for (Paciente p : pacienteController.obtenerPacientes()) {
+            cboCitaPaciente.addItem(p);
+        }
+        if (pacSeleccionado != null) {
+            cboCitaPaciente.setSelectedItem(pacSeleccionado);
+        }
+
+        cboCitaDoctor.removeAllItems();
+        for (Doctor d : doctorController.obtenerDoctores()) {
+            cboCitaDoctor.addItem(d);
+        }
+        if (docSeleccionado != null) {
+            cboCitaDoctor.setSelectedItem(docSeleccionado);
+        }
+    }
+
+    private void programarCita() {
+        try {
+            Paciente paciente = (cboCitaPaciente.getSelectedItem() instanceof 
+                    Paciente p) ? p : null;
+            Doctor doctor = (cboCitaDoctor.getSelectedItem() instanceof 
+                    Doctor d) ? d : null;
+            LocalDate fecha = LocalDate.parse(txtCitaFecha.getText().trim(), FORMATO_FECHA);
+            LocalTime hora = LocalTime.parse(txtCitaHora.getText().trim(), FORMATO_HORA);
+            String motivo = txtCitaMotivo.getText();
+            String prioridad = (String) cboCitaPrioridad.getSelectedItem();
+
+            Cita nueva = citaController.programarCita(paciente, doctor, fecha, hora, motivo, prioridad);
+
+            txtCitaMotivo.setText("");
+            actualizarTablaCitas();
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Cita programada correctamente.\nCódigo: " + nueva.getCodigo(),
+                    "Cita registrada",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        } catch (DateTimeParseException ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Verifique el formato de Fecha (dd/MM/yyyy) y Hora (HH:mm, ej. 09:30).",
+                    "Formato inválido",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    ex.getMessage(),
+                    "No se pudo programar la cita",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private void actualizarTablaCitas() {
+        modeloTablaCitas.setRowCount(0);
+        LocalDate fechaFiltro = null;
+        String textoFechaFiltro = txtFiltroFechaCita.getText().trim();
+        if (!textoFechaFiltro.isEmpty()) {
+            try {
+                fechaFiltro = LocalDate.parse(textoFechaFiltro, FORMATO_FECHA);
+            } catch (DateTimeParseException ex) {
+                JOptionPane.showMessageDialog(this,
+                        "La fecha del filtro debe tener formato dd/MM/yyyy (o déjela vacía para ver todas).",
+                        "Filtro de fecha", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
+
+        String estadoFiltro = (String) cboFiltroEstadoCita.getSelectedItem();
+        List<Cita> citas = reporteController.filtrarCitas(fechaFiltro, estadoFiltro);
+
+        for (Cita c : citas) {
+            modeloTablaCitas.addRow(new Object[]{
+                c.getCodigo(),
+                c.getHora().format(FORMATO_HORA),
+                c.getFecha().format(FORMATO_FECHA),
+                c.getPaciente().getApellidos() + ", " + c.getPaciente().getNombres(),
+                c.getDoctor().getApellidos() + ", " + c.getDoctor().getNombres(),
+                c.getMotivo(),
+                c.getPrioridad(),
+                c.getEstado()
+            });
+        }
+
+        lblConteoCitas.setText(citas.size() + " cita(s)");
+        lblDetalleCita.setText("Seleccione una cita para ver el detalle.");
+        btnAtenderCita.setEnabled(false);
+        btnCancelarCita.setEnabled(false);
+    }
+
+    private void actualizarSeleccionCita() {
+        int fila = tblCitas.getSelectedRow();
+        if (fila < 0) {
+            btnAtenderCita.setEnabled(false);
+            btnCancelarCita.setEnabled(false);
+            lblDetalleCita.setText("Seleccione una cita para ver el detalle.");
+            return;
+        }
+
+        String codigo = modeloTablaCitas.getValueAt(fila, 0).toString();
+        String hora = modeloTablaCitas.getValueAt(fila, 1).toString();
+        String fecha = modeloTablaCitas.getValueAt(fila, 2).toString();
+        String paciente = modeloTablaCitas.getValueAt(fila, 3).toString();
+        String motivo = modeloTablaCitas.getValueAt(fila, 5).toString();
+        String estado = modeloTablaCitas.getValueAt(fila, 7).toString();
+
+        lblDetalleCita.setText(codigo + " | " + fecha + " " + hora + " | Paciente: " + paciente + " | Motivo: " + motivo);
+
+        boolean esProgramada = Cita.ESTADO_PROGRAMADA.equalsIgnoreCase(estado);
+        btnAtenderCita.setEnabled(esProgramada);
+        btnCancelarCita.setEnabled(esProgramada);
+    }
+
+    private void cancelarCitaSeleccionada() {
+        int fila = tblCitas.getSelectedRow();
+        if (fila < 0) {
+            return;
+        }
+        String codigo = modeloTablaCitas.getValueAt(fila, 0).toString();
+        int confirmar = JOptionPane.showConfirmDialog(
+                this,
+                "¿Desea cancelar la cita " + codigo + "?",
+                "Confirmar cancelación",
+                JOptionPane.YES_NO_OPTION
+        );
+        if (confirmar == JOptionPane.YES_OPTION) {
+            try {
+                citaController.cancelarCita(codigo);
+                actualizarTablaCitas();
+            } catch (RuntimeException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
+    private void irAAtenderCitaSeleccionada() {
+        int fila = tblCitas.getSelectedRow();
+        if (fila < 0) {
+            return;
+        }
+        // Cambia directamente a la pestaña "Atenciones" (jPanel3)
+        // En el siguiente paso preseleccionaremos automáticamente esta cita allí
+        jTabbedPane1.setSelectedComponent(jPanel3);
+    }
+    
+    private void configurarLayoutResponsivo() {
+        // 1. Ventana principal: Banner arriba (NORTH) + Pestañas ocupando todo el resto (CENTER)
+        JPanel raiz = (JPanel) getContentPane();
+        raiz.removeAll();
+        raiz.setLayout(new BorderLayout(0, 10));
+        raiz.setBorder(BorderFactory.createEmptyBorder(8, 12, 12, 12));
+        raiz.add(jPanel5, BorderLayout.NORTH);
+        raiz.add(jTabbedPane1, BorderLayout.CENTER);
+
+        // 2. Pestaña Pacientes (jPanel1): Título arriba, Formulario a la izquierda, Tabla expansible al centro
+        txtBuscarPacientes.setColumns(20);
+        JPanel barraBuscarPac = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 8));
+        barraBuscarPac.setOpaque(false);
+        barraBuscarPac.add(jLabel3);
+        barraBuscarPac.add(txtBuscarPacientes);
+
+        jPanel7.removeAll();
+        jPanel7.setLayout(new BorderLayout(0, 6));
+        jPanel7.setBorder(BorderFactory.createEmptyBorder(4, 8, 8, 8));
+        jPanel7.add(barraBuscarPac, BorderLayout.NORTH);
+        jPanel7.add(jScrollPane1, BorderLayout.CENTER);
+
+        jPanel1.removeAll();
+        jPanel1.setLayout(new BorderLayout(12, 8));
+        jPanel1.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        jPanel1.add(jPanel8, BorderLayout.NORTH);
+        jPanel1.add(jPanel6, BorderLayout.WEST);
+        jPanel1.add(jPanel7, BorderLayout.CENTER);
+
+        // 3. Pestaña Citas (jPanel2): Cabecera arriba, Formulario a la izquierda, Tabla expansible al centro
+        JPanel cabeceraCitas = new JPanel();
+        cabeceraCitas.setOpaque(false);
+        cabeceraCitas.setLayout(new BoxLayout(cabeceraCitas, BoxLayout.Y_AXIS));
+        cabeceraCitas.add(jLabel16);
+        cabeceraCitas.add(jLabel17);
+
+        txtFiltroFechaCita.setColumns(9);
+        JPanel filtrosIzq = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
+        filtrosIzq.setOpaque(false);
+        filtrosIzq.add(jLabel26);
+        filtrosIzq.add(txtFiltroFechaCita);
+        filtrosIzq.add(btnHoyCita);
+        filtrosIzq.add(jLabel27);
+        filtrosIzq.add(cboFiltroEstadoCita);
+
+        JPanel filtrosDer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 6));
+        filtrosDer.setOpaque(false);
+        filtrosDer.add(lblConteoCitas);
+        filtrosDer.add(btnRefrescarCitas);
+
+        JPanel barraFiltrosCitas = new JPanel(new BorderLayout());
+        barraFiltrosCitas.setOpaque(false);
+        barraFiltrosCitas.add(filtrosIzq, BorderLayout.WEST);
+        barraFiltrosCitas.add(filtrosDer, BorderLayout.EAST);
+
+        jPanel10.removeAll();
+        jPanel10.setLayout(new BorderLayout(0, 6));
+        jPanel10.setBorder(BorderFactory.createEmptyBorder(6, 8, 8, 8));
+        jPanel10.add(barraFiltrosCitas, BorderLayout.NORTH);
+        jPanel10.add(jScrollPane2, BorderLayout.CENTER);
+        jPanel10.add(lblDetalleCita, BorderLayout.SOUTH);
+
+        jPanel2.removeAll();
+        jPanel2.setLayout(new BorderLayout(12, 8));
+        jPanel2.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        jPanel2.add(cabeceraCitas, BorderLayout.NORTH);
+        jPanel2.add(jPanel9, BorderLayout.WEST);
+        jPanel2.add(jPanel10, BorderLayout.CENTER);
+
+        pack();
+    }
 }
+

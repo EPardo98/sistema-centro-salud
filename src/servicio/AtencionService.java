@@ -48,7 +48,7 @@ public class AtencionService {
         
         if(diagnostico.isBlank() || indicaciones.isBlank()){
             throw new IllegalArgumentException("El diagnóstico y "
-                    + "las observaciones son obligatorias.");
+                    + "las indicaciones son obligatorias.");
         }
         
         Atencion atencion = RegistroFactory.crearAtencion(cita, diagnostico, 

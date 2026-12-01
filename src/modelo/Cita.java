@@ -26,15 +26,19 @@ public class Cita {
     private LocalDate fecha;
     private LocalTime hora;
     private String motivo;
+    private String prioridad;
     private String estado;
 
-    public Cita(String codigo, Paciente paciente, Doctor doctor, LocalDate fecha, LocalTime hora, String motivo, String estado) {
+    public Cita(String codigo, Paciente paciente, Doctor doctor, LocalDate 
+            fecha, LocalTime hora, String motivo, String prioridad, 
+            String estado) {
         this.codigo = codigo;
         this.paciente = paciente;
         this.doctor = doctor;
         this.fecha = fecha;
         this.hora = hora;
         this.motivo = motivo;
+        this.prioridad = prioridad;
         this.estado = estado;
     }
 
@@ -86,6 +90,14 @@ public class Cita {
         this.motivo = motivo;
     }
 
+    public String getPrioridad() {
+        return prioridad;
+    }
+
+    public void setPrioridad(String prioridad) {
+        this.prioridad = prioridad;
+    }
+    
     public String getEstado() {
         return estado;
     }

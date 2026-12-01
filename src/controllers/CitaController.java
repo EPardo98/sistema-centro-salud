@@ -24,8 +24,9 @@ public class CitaController {
     }
     
     public Cita programarCita(Paciente paciente, Doctor doctor,
-            LocalDate fecha, LocalTime hora, String motivo) {
-        return servicio.programarCita(paciente, doctor, fecha, hora, motivo);
+            LocalDate fecha, LocalTime hora, String motivo, String prioridad) {
+        return servicio.programarCita(paciente, doctor, fecha, hora, motivo, 
+                prioridad);
     }
     
     public void cancelarCita(String codigoCita){

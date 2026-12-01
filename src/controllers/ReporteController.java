@@ -4,6 +4,7 @@
  */
 package controllers;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import modelo.Cita;
@@ -44,4 +45,9 @@ public class ReporteController {
     public Map<String, Long> contarCitasPorDoctor() {
         return servicio.contarCitasPorDoctor();
     }
+    
+    public List<Cita> filtrarCitas(LocalDate fecha, String estado){
+        return servicio.filtrarCitas(fecha, estado);
+    }
+    
 }

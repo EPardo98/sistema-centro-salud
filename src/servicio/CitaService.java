@@ -25,7 +25,7 @@ public class CitaService {
     }
     
     public Cita programarCita(Paciente paciente, Doctor doctor, LocalDate fecha, 
-            LocalTime hora, String motivo){
+            LocalTime hora, String motivo, String prioridad){
         
         String motivoLimpio = motivo == null ? "" : motivo.trim();
         
@@ -49,6 +49,9 @@ public class CitaService {
                     + "obligatorio");
         }
         
+        String prioridadLimpia = (prioridad == null || prioridad.isBlank()) 
+                ? "Normal" : prioridad.trim();
+        
         // cruces entre horarios en citas programadas
         for (Cita existente : repositorio.obtenerTodas()){
             if(existente.estaProgramada() && existente.getFecha().equals(fecha)
@@ -65,7 +68,7 @@ public class CitaService {
         }
         
         Cita nuevaCita = RegistroFactory.crearCita(paciente, doctor, fecha, 
-                hora, motivoLimpio);
+                hora, motivoLimpio, prioridadLimpia);
         
         repositorio.guardar(nuevaCita);
         
