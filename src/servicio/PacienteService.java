@@ -47,7 +47,7 @@ public class PacienteService {
         // verificar existencia de dni
         if (repositorio.buscarPorDni(dni) != null){
             throw new IllegalArgumentException(
-                    "El Dni ya se encuentra registrado"
+                    "El DNI ya se encuentra registrado"
             );
         }
         

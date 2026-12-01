@@ -5,54 +5,35 @@
 package modelo;
 
 import java.time.LocalDate;
+import java.time.Period;
 
 /**
  *
  * @author elias
  */
-public class Paciente {
-    private String dni;
-    private String nombres;
-    private String apellidos;
+public class Paciente extends Persona{
+
+    private String codigo;
     private LocalDate fechaNacimiento;
     private String sexo;
-    private String Telefono;
     private String direccion;
     private String seguro;
 
-    public Paciente(String dni, String nombres, String apellidos, LocalDate fechaNacimiento, String sexo, String Telefono, String direccion, String seguro) {
-        this.dni = dni;
-        this.nombres = nombres;
-        this.apellidos = apellidos;
+    public Paciente(String codigo, LocalDate fechaNacimiento, String sexo, String direccion, String seguro, String dni, String nombres, String apellidos, String telefono) {
+        super(dni, nombres, apellidos, telefono);
+        this.codigo = codigo;
         this.fechaNacimiento = fechaNacimiento;
         this.sexo = sexo;
-        this.Telefono = Telefono;
         this.direccion = direccion;
         this.seguro = seguro;
     }
 
-    public String getDni() {
-        return dni;
+    public String getCodigo() {
+        return codigo;
     }
 
-    public void setDni(String dni) {
-        this.dni = dni;
-    }
-
-    public String getNombres() {
-        return nombres;
-    }
-
-    public void setNombres(String nombres) {
-        this.nombres = nombres;
-    }
-
-    public String getApellidos() {
-        return apellidos;
-    }
-
-    public void setApellidos(String apellidos) {
-        this.apellidos = apellidos;
+    public void setCodigo(String codigo) {
+        this.codigo = codigo;
     }
 
     public LocalDate getFechaNacimiento() {
@@ -71,14 +52,6 @@ public class Paciente {
         this.sexo = sexo;
     }
 
-    public String getTelefono() {
-        return Telefono;
-    }
-
-    public void setTelefono(String Telefono) {
-        this.Telefono = Telefono;
-    }
-
     public String getDireccion() {
         return direccion;
     }
@@ -95,5 +68,21 @@ public class Paciente {
         this.seguro = seguro;
     }
     
+    public int getEdad(){
+        if (fechaNacimiento == null) {
+            return 0;
+        }
+        return Period.between(fechaNacimiento, LocalDate.now()).getYears();
+    }    
     
+    @Override
+    public String obtenerResumen() {
+        return codigo + " - " + getNombreCompleto() + " | Seguro: " + seguro;
+    }
+    
+    // para que JComboBox solo use codigo y nombre
+    @Override
+    public String toString(){
+        return codigo + " - " + getNombreCompleto();
+    }
 }

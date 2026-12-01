@@ -4,21 +4,32 @@
  */
 package modelo;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+
 /**
  *
  * @author elias
  */
 public class Cita {
-    private int id_cita;
+    
+    // Citas médicas que vinculan un paciente con un doctor a cierta fecha y hora
+    
+    // Estados:
+    public static final String ESTADO_PROGRAMADA = "PROGRAMADA";
+    public static final String ESTADO_ATENDIDA = "ATENDIDA";
+    public static final String ESTADO_CANCELADA = "CANCELADA";
+    
+    private String codigo;
     private Paciente paciente;
     private Doctor doctor;
-    private String fecha;
-    private String hora;
+    private LocalDate fecha;
+    private LocalTime hora;
     private String motivo;
     private String estado;
 
-    public Cita(int id_cita, Paciente paciente, Doctor doctor, String fecha, String hora, String motivo, String estado) {
-        this.id_cita = id_cita;
+    public Cita(String codigo, Paciente paciente, Doctor doctor, LocalDate fecha, LocalTime hora, String motivo, String estado) {
+        this.codigo = codigo;
         this.paciente = paciente;
         this.doctor = doctor;
         this.fecha = fecha;
@@ -27,12 +38,12 @@ public class Cita {
         this.estado = estado;
     }
 
-    public int getId_cita() {
-        return id_cita;
+    public String getCodigo() {
+        return codigo;
     }
 
-    public void setId_cita(int id_cita) {
-        this.id_cita = id_cita;
+    public void setCodigo(String codigo) {
+        this.codigo = codigo;
     }
 
     public Paciente getPaciente() {
@@ -51,19 +62,19 @@ public class Cita {
         this.doctor = doctor;
     }
 
-    public String getFecha() {
+    public LocalDate getFecha() {
         return fecha;
     }
 
-    public void setFecha(String fecha) {
+    public void setFecha(LocalDate fecha) {
         this.fecha = fecha;
     }
 
-    public String getHora() {
+    public LocalTime getHora() {
         return hora;
     }
 
-    public void setHora(String hora) {
+    public void setHora(LocalTime hora) {
         this.hora = hora;
     }
 
@@ -83,5 +94,26 @@ public class Cita {
         this.estado = estado;
     }
     
+    public void cancelar(){
+        if (ESTADO_ATENDIDA.equals(this.estado)){
+            throw new IllegalStateException("No se puede cancelar una cita que ya fue atendida.");
+        }
+        this.estado = ESTADO_CANCELADA;
+    }
     
+    public void marcarAtendida(){
+        if (ESTADO_CANCELADA.equals(this.estado)){
+            throw new IllegalStateException("No se puede atender una cita que ya fue cancelada.");
+        }
+        this.estado = ESTADO_ATENDIDA;
+    }
+    
+    public boolean estarProgramada(){
+        return ESTADO_PROGRAMADA.equals(this.estado);
+    }
+    
+    @Override
+    public String toString(){
+        return codigo + " | " + fecha + " " + hora + " | " + paciente.getNombreCompleto();
+    }
 }

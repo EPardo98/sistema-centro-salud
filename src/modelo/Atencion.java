@@ -9,26 +9,29 @@ package modelo;
  * @author elias
  */
 public class Atencion {
-    private int id_atencion;
+    
+    // Representa la atención clínica resultante de una cita médica.
+    
+    private int codigo;
     private Cita cita;
     private String diagnóstico;
     private String observaciones;
     private String indicaciones;
 
-    public Atencion(int id_atencion, Cita cita, String diagnóstico, String observaciones, String indicaciones) {
-        this.id_atencion = id_atencion;
+    public Atencion(int codigo, Cita cita, String diagnóstico, String observaciones, String indicaciones) {
+        this.codigo = codigo;
         this.cita = cita;
         this.diagnóstico = diagnóstico;
         this.observaciones = observaciones;
         this.indicaciones = indicaciones;
     }
 
-    public int getId_atencion() {
-        return id_atencion;
+    public int getCodigo() {
+        return codigo;
     }
 
-    public void setId_atencion(int id_atencion) {
-        this.id_atencion = id_atencion;
+    public void setCodigo(int codigo) {
+        this.codigo = codigo;
     }
 
     public Cita getCita() {

@@ -8,41 +8,23 @@ package modelo;
  *
  * @author elias
  */
-public class Doctor {
-    private int id_doctor;
-    private String nombres;
-    private String apellidos;
+public class Doctor extends Persona {
+    
+    private String codigo;
     private Especialidad especialidad;
 
-    public Doctor(int id_doctor, String nombres, String apellidos, Especialidad especialidad) {
-        this.id_doctor = id_doctor;
-        this.nombres = nombres;
-        this.apellidos = apellidos;
+    public Doctor(String codigo, Especialidad especialidad, String dni, String nombres, String apellidos, String telefono) {
+        super(dni, nombres, apellidos, telefono);
+        this.codigo = codigo;
         this.especialidad = especialidad;
     }
 
-    public int getId_doctor() {
-        return id_doctor;
+    public String getCodigo() {
+        return codigo;
     }
 
-    public void setId_doctor(int id_doctor) {
-        this.id_doctor = id_doctor;
-    }
-
-    public String getNombres() {
-        return nombres;
-    }
-
-    public void setNombres(String nombres) {
-        this.nombres = nombres;
-    }
-
-    public String getApellidos() {
-        return apellidos;
-    }
-
-    public void setApellidos(String apellidos) {
-        this.apellidos = apellidos;
+    public void setCodigo(String codigo) {
+        this.codigo = codigo;
     }
 
     public Especialidad getEspecialidad() {
@@ -54,4 +36,15 @@ public class Doctor {
     }
     
     
+    
+    @Override
+    public String obtenerResumen() {
+        String nombreEspecialidad = (especialidad != null) ? especialidad.getNombre() : "Sin especialidad";
+        return nombreEspecialidad;
+    }
+    
+    @Override
+    public String toString(){
+        return obtenerResumen();
+    }
 }

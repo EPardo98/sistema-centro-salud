@@ -9,27 +9,33 @@ package modelo;
  * @author elias
  */
 public class Especialidad {
-    private int id_especialidad;
+    private int idEspecialidad;
     private String nombre;
     
-    public Especialidad(int id_especialidad, String nombre){
-        this.id_especialidad = id_especialidad;
+    public Especialidad(int idEspecialidad, String nombre){
+        this.idEspecialidad = idEspecialidad;
         this.nombre = nombre;      
     }
 
-    public int getId_especialidad() {
-        return id_especialidad;
+    public int getIdEspecialidad() {
+        return idEspecialidad;
     }
 
-    public void setId_especialidad(int id_especialidad) {
-        this.id_especialidad = id_especialidad;
+    public void setIdEspecialidad(int idEspecialidad) {
+        this.idEspecialidad = idEspecialidad;
     }
-
+    
     public String getNombre() {
         return nombre;
     }
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
+    }
+    
+    // para que JComboBox solo vea el nombre
+    @Override
+    public String toString(){
+        return nombre;
     }
 }
