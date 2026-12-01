@@ -12,25 +12,25 @@ public class Atencion {
     
     // Representa la atención clínica resultante de una cita médica.
     
-    private int codigo;
+    private String codigo;
     private Cita cita;
-    private String diagnóstico;
+    private String diagnostico;
     private String observaciones;
     private String indicaciones;
 
-    public Atencion(int codigo, Cita cita, String diagnóstico, String observaciones, String indicaciones) {
+    public Atencion(String codigo, Cita cita, String diagnóstico, String observaciones, String indicaciones) {
         this.codigo = codigo;
         this.cita = cita;
-        this.diagnóstico = diagnóstico;
+        this.diagnostico = diagnóstico;
         this.observaciones = observaciones;
         this.indicaciones = indicaciones;
     }
 
-    public int getCodigo() {
+    public String getCodigo() {
         return codigo;
     }
 
-    public void setCodigo(int codigo) {
+    public void setCodigo(String codigo) {
         this.codigo = codigo;
     }
 
@@ -42,12 +42,12 @@ public class Atencion {
         this.cita = cita;
     }
 
-    public String getDiagnóstico() {
-        return diagnóstico;
+    public String getDiagnostico() {
+        return diagnostico;
     }
 
-    public void setDiagnóstico(String diagnóstico) {
-        this.diagnóstico = diagnóstico;
+    public void setDiagnostico(String diagnóstico) {
+        this.diagnostico = diagnóstico;
     }
 
     public String getObservaciones() {

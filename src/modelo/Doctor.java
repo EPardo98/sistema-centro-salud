@@ -40,7 +40,7 @@ public class Doctor extends Persona {
     @Override
     public String obtenerResumen() {
         String nombreEspecialidad = (especialidad != null) ? especialidad.getNombre() : "Sin especialidad";
-        return nombreEspecialidad;
+        return codigo + " - Dr(a). " + getNombreCompleto() + " (" + nombreEspecialidad + ")";
     }
     
     @Override

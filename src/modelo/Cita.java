@@ -108,7 +108,7 @@ public class Cita {
         this.estado = ESTADO_ATENDIDA;
     }
     
-    public boolean estarProgramada(){
+    public boolean estaProgramada(){
         return ESTADO_PROGRAMADA.equals(this.estado);
     }
     

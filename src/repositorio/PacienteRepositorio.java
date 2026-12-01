@@ -4,35 +4,45 @@
  */
 package repositorio;
 
-import java.awt.List;
 import java.util.ArrayList;
 import modelo.Paciente;
 
 /**
  *
  * @author elias
+ * Repositorio Singleton en memoria para almacenar y consultar pacientes
  */
 public class PacienteRepositorio {
     
-    private ArrayList<Paciente> pacientes = new ArrayList<>();
+    private static PacienteRepositorio instancia; // declaración de la única instancia
     
-    // Guardar paciente en coleccion de objetos
-    public void guardar(Paciente paciente) {
+    private final ArrayList<Paciente> pacientes = new ArrayList<>();
+    
+    private PacienteRepositorio(){};
+    
+    public static PacienteRepositorio getInstancia(){
+        if(instancia == null){
+            instancia = new PacienteRepositorio(); // creación de la única instancia
+        }
+        
+        return instancia;
+    }
+    
+    public void guardar(Paciente paciente){
         pacientes.add(paciente);
     }
     
-    // Buscar paciente por DNI
-    public Paciente buscarPorDni (String dni) {
-        for (Paciente paciente: pacientes) {
-            if (paciente.getDni().equals(dni)) {
+    public Paciente buscarPorDni(String dni){
+        for (Paciente paciente : pacientes){
+            if (paciente.getDni().equals(dni)){
                 return paciente;
             }
         }
         return null;
     }
     
-    // Obtener todos los pacientes
-    public ArrayList<Paciente> obtenerTodos() {
+    public ArrayList<Paciente> obtenerTodos(){
         return new ArrayList<>(pacientes);
     }
+    
 }
