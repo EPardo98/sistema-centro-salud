@@ -30,9 +30,9 @@ public class CitaRepositorio {
         citas.add(cit);
     }
     
-    public Cita buscarPorCódigo(String codigo){
+    public Cita buscarPorCodigo(String codigo){
         for (Cita cit : citas){
-            if (cit.getCodigo().equals(codigo)){
+            if (cit.getCodigo().equalsIgnoreCase(codigo)){
                 return cit;
             }
         }

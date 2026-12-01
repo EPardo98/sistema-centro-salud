@@ -35,7 +35,7 @@ public class DoctorRepositorio {
         }
         
         if (enfermeria != null){
-            doctores.add(RegistroFactory.crearDoctor("09752231", "Leonarda", "Llamocca", "976000222", pediatria));
+            doctores.add(RegistroFactory.crearDoctor("09752231", "Leonarda", "Llamocca", "976000222", enfermeria));
         }
     }
     

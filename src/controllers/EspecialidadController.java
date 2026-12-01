@@ -4,10 +4,27 @@
  */
 package controllers;
 
+import java.util.List;
+import modelo.Especialidad;
+import servicio.EspecialidadService;
+
 /**
  *
  * @author elias
  */
 public class EspecialidadController {
     
+    private final EspecialidadService servicio;
+    
+    public EspecialidadController(){
+        this.servicio = new EspecialidadService();
+    }
+    
+    public Especialidad registrarEspecialidad(String nombre){
+        return servicio.registrarEspecialidad(nombre);
+    }
+    
+    public List<Especialidad> obtenerEspecialidades(){
+        return servicio.obtenerEspecialidades();
+    }
 }

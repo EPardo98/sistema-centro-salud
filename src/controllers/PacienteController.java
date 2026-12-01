@@ -7,7 +7,7 @@ package controllers;
 
 import java.time.LocalDate;
 import modelo.Paciente;
-import java.util.ArrayList;
+import java.util.List;
 import servicio.PacienteService;
 
 public class PacienteController {
@@ -43,7 +43,7 @@ public class PacienteController {
         return servicio.buscarPorDNI(dni);
     }
 
-    public ArrayList<Paciente> obtenerPacientes() {
+    public List<Paciente> obtenerPacientes() {
         return servicio.obtenerPacientes();
     }
 }

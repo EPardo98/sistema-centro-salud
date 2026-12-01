@@ -5,7 +5,7 @@
 package servicio;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.List;
 import modelo.Paciente;
 import repositorio.PacienteRepositorio;
 
@@ -15,20 +15,15 @@ import repositorio.PacienteRepositorio;
  */
 public class PacienteService {
 
-    private PacienteRepositorio repositorio;
+    private final PacienteRepositorio repositorio;
     
     public PacienteService () {
-        repositorio = new PacienteRepositorio();
+        this.repositorio = PacienteRepositorio.getInstancia();
     }
     
-    public Paciente registrarPaciente (String dni, 
-            String nombres, 
-            String apellidos,
-            LocalDate fechaNacimiento,
-            String sexo,
-            String telefono,
-            String direccion,
-            String seguro) {
+    public Paciente registrarPaciente (String dni, String nombres,
+            String apellidos, LocalDate fechaNacimiento, String sexo,
+            String telefono, String direccion, String seguro) {
         
         // Formatear datos de entrada
         dni = limpiar(dni);
@@ -40,9 +35,7 @@ public class PacienteService {
         seguro = limpiar(seguro);
         
         // Validacion
-        validarDatos(dni, nombres, apellidos, fechaNacimiento, sexo, 
-                direccion, seguro
-        );
+        validarDatos(dni, nombres, apellidos, fechaNacimiento, sexo, seguro);
         
         // verificar existencia de dni
         if (repositorio.buscarPorDni(dni) != null){
@@ -52,16 +45,8 @@ public class PacienteService {
         }
         
         // crear y almacenar el paciente
-        Paciente paciente = new Paciente (
-                dni,
-                nombres,
-                apellidos,
-                fechaNacimiento,
-                sexo,
-                telefono,
-                direccion,
-                seguro
-        );
+        Paciente paciente = RegistroFactory.crearPaciente(dni, nombres, 
+                apellidos, fechaNacimiento, sexo, telefono, direccion, seguro);
         
         repositorio.guardar(paciente);
         
@@ -85,33 +70,25 @@ public class PacienteService {
             String apellidos,
             LocalDate fechaNacimiento,
             String sexo,
-            String direccion,
             String seguro) {
 
-        if (dni.isBlank() || nombres.isBlank()
-                || apellidos.isBlank() || sexo.isBlank()
-                || direccion.isBlank() || seguro.isBlank()) {
+        if (dni.isBlank() || nombres.isBlank() || apellidos.isBlank() 
+                || sexo.isBlank() || seguro.isBlank()) {
 
             throw new IllegalArgumentException(
-                    "Todos los campos obligatorios deben completarse."
+                    "Complete todos los campos obligatorios (*)"
             );
         }
 
         if (!dni.matches("\\d{8}")) {
             throw new IllegalArgumentException(
-                    "El DNI debe tener ocho dígitos."
+                    "El DNI debe contener exáctamente ocho dígitos numéricos."
             );
         }
 
-        if (fechaNacimiento == null) {
+        if (fechaNacimiento == null || fechaNacimiento.isAfter(LocalDate.now())) {
             throw new IllegalArgumentException(
-                    "Debe ingresar la fecha de nacimiento."
-            );
-        }
-
-        if (fechaNacimiento.isAfter(LocalDate.now())) {
-            throw new IllegalArgumentException(
-                    "La fecha de nacimiento no puede ser futura."
+                    "Ingrese una fecha de nacimiento válida"
             );
         }
     }
@@ -120,7 +97,7 @@ public class PacienteService {
         return texto == null ? "" : texto.trim();
     }
     
-    public ArrayList<Paciente> obtenerPacientes() {
+    public List<Paciente> obtenerPacientes() {
         return repositorio.obtenerTodos();
     }
 }

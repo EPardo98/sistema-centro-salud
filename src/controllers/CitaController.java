@@ -4,10 +4,35 @@
  */
 package controllers;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+import modelo.Cita;
+import modelo.Doctor;
+import modelo.Paciente;
+import servicio.CitaService;
+
 /**
  *
  * @author elias
  */
 public class CitaController {
+    private final CitaService servicio;
     
+    public CitaController(){
+        this.servicio = new CitaService();
+    }
+    
+    public Cita programarCita(Paciente paciente, Doctor doctor,
+            LocalDate fecha, LocalTime hora, String motivo) {
+        return servicio.programarCita(paciente, doctor, fecha, hora, motivo);
+    }
+    
+    public void cancelarCita(String codigoCita){
+        servicio.cancelarCita(codigoCita);
+    }
+    
+    public List<Cita> obtenerCitas(){
+        return servicio.obtenerCitas();
+    }
 }

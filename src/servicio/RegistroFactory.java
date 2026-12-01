@@ -28,7 +28,8 @@ public class RegistroFactory {
     private static int contadorEspecialidad = 1;
     
     private RegistroFactory(){};
-
+    
+    //Crear paciente
     public static Paciente crearPaciente(String dni, String nombres, 
             String apellidos, LocalDate fechaNacimiento, String sexo,
             String telefono, String direccion, String seguro) {
@@ -39,10 +40,12 @@ public class RegistroFactory {
                 dni, nombres, apellidos, telefono);
     }
     
+    // Crear especialidad
     public static Especialidad crearEspecialidad (String nombre){
         return new Especialidad(contadorEspecialidad++, nombre);
     }
     
+    // Crear doctor
     public static Doctor crearDoctor(String dni, String nombres, 
             String apellidos, String telefono, Especialidad especialidad){
         
@@ -52,6 +55,7 @@ public class RegistroFactory {
                 telefono);
     }
     
+    // Crear cita
     public static Cita crearCita(Paciente paciente, Doctor doctor, 
             LocalDate fecha, LocalTime hora, String motivo){
         
@@ -61,6 +65,7 @@ public class RegistroFactory {
                 Cita.ESTADO_PROGRAMADA);
     }
     
+    // Crear atencion
     public static Atencion crearAtencion(Cita cita, String diagnostico,
             String observaciones, String indicaciones){
         
