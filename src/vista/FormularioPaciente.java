@@ -35,6 +35,24 @@ import java.awt.FlowLayout;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
+import controllers.AtencionController;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.stream.Collectors;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JScrollPane;
+import javax.swing.JSplitPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import modelo.Atencion;
+import controllers.EspecialidadController;
+import java.awt.Toolkit;
+import java.awt.datatransfer.StringSelection;
+import java.util.Map;
+import modelo.Especialidad;
 
 public class FormularioPaciente extends JFrame {
 
@@ -50,28 +68,122 @@ public class FormularioPaciente extends JFrame {
     private final DoctorController doctorController;
     private final CitaController citaController;
     private DefaultTableModel modeloTablaCitas;
-
+    private final AtencionController atencionController;
+    private DefaultTableModel modeloTablaAtenciones;
+    private List<Atencion> atencionesMostradas = new ArrayList<>();
+    private JTextField txtAtencionDesde;
+    private JTextField txtAtencionHasta;
+    private JComboBox<Object> cboAtencionPaciente;
+    private JLabel lblConteoAtenciones;
+    private JTable tblAtenciones;
+    private JTextArea txtDetalleAtencion;
+    private final EspecialidadController especialidadController;
+    private JLabel lblKpiPacientesValor;
+    private JLabel lblKpiPacientesSub;
+    private JLabel lblKpiProgramadasValor;
+    private JLabel lblKpiProgramadasSub;
+    private JLabel lblKpiAtendidasValor;
+    private JLabel lblKpiCanceladasValor;
+    private DefaultTableModel modeloReporteEspecialidades;
+    private DefaultTableModel modeloReporteDoctores;
+    private JTextArea txtResumenConsolidado;
+    
     public FormularioPaciente() {
         initComponents();
         configurarLayoutResponsivo();
         setMinimumSize(new Dimension(1020, 650));
         setTitle("SIGES - Rural | Centro de Salud Santa Rosa");
         setLocationRelativeTo(null);
-        // ... resto de tu constructor igual
-        setTitle("SIGES - Rural | Centro de Salud Santa Rosa");
-        setLocationRelativeTo(null);
 
         this.pacienteController = new PacienteController();
         this.reporteController = new ReporteController();
+        this.doctorController = new DoctorController();
+        this.citaController = new CitaController();
+        this.atencionController = new AtencionController();
+        this.especialidadController = new EspecialidadController();
+
+        cargarCasosBase();
 
         configurarTablaPacientes();
         configurarEventosPacientes();
         actualizarTablaPacientes();
-        this.doctorController = new DoctorController();
-        this.citaController = new CitaController();
         configurarPestanaCitas();
+        configurarPestanaAtenciones();
+        configurarPestanaReportes();
     }
+    
+        private void cargarCasosBase() {
+        if (!pacienteController.obtenerPacientes().isEmpty()) {
+            return;
+        }
 
+        // Casos ficticios
+        Paciente p1 = pacienteController.registrarPaciente(
+                "71008901", "Rosa", "Quispe Cabanillas",
+                LocalDate.of(1992, 4, 15), "Femenino",
+                "976111901", "Caserío Coyunde, Chugur", "SIS"
+        );
+        Paciente p2 = pacienteController.registrarPaciente(
+                "72008902", "Juan", "Pérez Díaz",
+                LocalDate.of(1985, 8, 22), "Masculino",
+                "976222902", "Jr. Comercio 140, Chugur", "SIS"
+        );
+        Paciente p3 = pacienteController.registrarPaciente(
+                "73008903", "María", "Chávez Rojas",
+                LocalDate.of(2001, 11, 3), "Femenino",
+                "976333903", "Centro Poblado Perlamayo", "EsSalud"
+        );
+        Paciente p4 = pacienteController.registrarPaciente(
+                "74008904", "Pedro", "Sánchez Llanos",
+                LocalDate.of(1964, 2, 10), "Masculino",
+                "976444904", "Caserío El Tingo, Chugur", "SIS"
+        );
+        Paciente p5 = pacienteController.registrarPaciente(
+                "75008905", "Ana", "Torres Vásquez",
+                LocalDate.of(2016, 7, 19), "Femenino",
+                "976555905", "Barrio Santa Rosa, Chugur", "SIS"
+        );
+
+        // 2. Obtener doctores precargados
+        List<Doctor> doctores = doctorController.obtenerDoctores();
+        if (doctores.isEmpty()) {
+            return;
+        }
+        Doctor docGeneral = doctores.get(0);
+        Doctor docPediatria = doctores.size() > 1 ? doctores.get(1) : docGeneral;
+        Doctor docEnfermeria = doctores.size() > 2 ? doctores.get(2) : docGeneral;
+
+        LocalDate hoy = LocalDate.now();
+
+        
+        Cita c1 = citaController.programarCita(
+                p1, docGeneral, hoy, LocalTime.of(8, 30),
+                "Control de presión arterial", "Alta"
+        );
+        atencionController.registrarAtencion(
+                c1.getCodigo(),
+                "I10 - Hipertensión esencial primaria",
+                "PA: 145/90 mmHg, paciente orientada y estable.",
+                "Losartán 50 mg cada 24 horas por 30 días y dieta baja en sal."
+        );
+
+        citaController.programarCita(
+                p5, docPediatria, hoy, LocalTime.of(10, 0),
+                "Control de crecimiento y desarrollo (CRED)", "Media"
+        );
+        Cita c3 = citaController.programarCita(
+                p2, docGeneral, hoy, LocalTime.of(11, 0),
+                "Dolor abdominal agudo", "Alta"
+        );
+        citaController.cancelarCita(c3.getCodigo());
+
+        Cita c4 = citaController.programarCita(
+                p3, docEnfermeria, hoy.plusDays(1), LocalTime.of(9, 30),
+                "Consejería de salud preventiva", "Baja"
+        );
+        citaController.cancelarCita(c4.getCodigo());
+    }
+    
     private void configurarTablaPacientes() {
         modeloTablaPacientes = new DefaultTableModel(
                 new Object[]{"Código", "DNI", "Nombres", "Apellidos", "Edad", "Sexo", "Teléfono", "Seguro"}, 0
@@ -743,7 +855,7 @@ public class FormularioPaciente extends JFrame {
                 .addComponent(jPanel5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addContainerGap())
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(80, Short.MAX_VALUE)
+                .addContainerGap(17, Short.MAX_VALUE)
                 .addComponent(jTabbedPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 1034, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
         );
@@ -1168,9 +1280,354 @@ public class FormularioPaciente extends JFrame {
         if (fila < 0) {
             return;
         }
-        // Cambia directamente a la pestaña "Atenciones" (jPanel3)
-        // En el siguiente paso preseleccionaremos automáticamente esta cita allí
-        jTabbedPane1.setSelectedComponent(jPanel3);
+
+        String codigoCita = modeloTablaCitas.getValueAt(fila, 0).toString();
+        String hora = modeloTablaCitas.getValueAt(fila, 1).toString();
+        String fecha = modeloTablaCitas.getValueAt(fila, 2).toString();
+        String paciente = modeloTablaCitas.getValueAt(fila, 3).toString();
+        String profesional = modeloTablaCitas.getValueAt(fila, 4).toString();
+        String motivo = modeloTablaCitas.getValueAt(fila, 5).toString();
+
+        JTextField txtDiagnostico = new JTextField(28);
+        JTextArea txtObservaciones = new JTextArea(3, 28);
+        txtObservaciones.setLineWrap(true);
+        txtObservaciones.setWrapStyleWord(true);
+        JTextArea txtIndicaciones = new JTextArea(3, 28);
+        txtIndicaciones.setLineWrap(true);
+        txtIndicaciones.setWrapStyleWord(true);
+
+        JPanel panelDialogo = new JPanel(new BorderLayout(0, 10));
+        JLabel lblResumenCita = new JLabel(
+                "<html><b>Cita:</b> " + codigoCita + " (" + fecha + " " + hora + ")<br>"
+                + "<b>Paciente:</b> " + paciente + "<br>"
+                + "<b>Profesional:</b> " + profesional + "<br>"
+                + "<b>Motivo:</b> " + motivo + "</html>"
+        );
+        panelDialogo.add(lblResumenCita, BorderLayout.NORTH);
+
+        JPanel panelCampos = new JPanel(new BoxLayout(new JPanel(), BoxLayout.Y_AXIS));
+        panelCampos.setLayout(new BoxLayout(panelCampos, BoxLayout.Y_AXIS));
+
+        JPanel pDiag = new JPanel(new BorderLayout(0, 4));
+        pDiag.add(new JLabel("Diagnóstico (CIE-10 o descripción) *:"), BorderLayout.NORTH);
+        pDiag.add(txtDiagnostico, BorderLayout.CENTER);
+
+        JPanel pObs = new JPanel(new BorderLayout(0, 4));
+        pObs.setBorder(BorderFactory.createEmptyBorder(8, 0, 8, 0));
+        pObs.add(new JLabel("Observaciones clínicas:"), BorderLayout.NORTH);
+        pObs.add(new JScrollPane(txtObservaciones), BorderLayout.CENTER);
+
+        JPanel pInd = new JPanel(new BorderLayout(0, 4));
+        pInd.add(new JLabel("Tratamiento / Indicaciones *:"), BorderLayout.NORTH);
+        pInd.add(new JScrollPane(txtIndicaciones), BorderLayout.CENTER);
+
+        panelCampos.add(pDiag);
+        panelCampos.add(pObs);
+        panelCampos.add(pInd);
+        panelDialogo.add(panelCampos, BorderLayout.CENTER);
+
+        while (true) {
+            int opcion = JOptionPane.showConfirmDialog(
+                    this,
+                    panelDialogo,
+                    "Registrar atención médica - " + codigoCita,
+                    JOptionPane.OK_CANCEL_OPTION,
+                    JOptionPane.PLAIN_MESSAGE
+            );
+
+            if (opcion != JOptionPane.OK_OPTION) {
+                return;
+            }
+
+            try {
+                Atencion registrada = atencionController.registrarAtencion(
+                        codigoCita,
+                        txtDiagnostico.getText(),
+                        txtObservaciones.getText(),
+                        txtIndicaciones.getText()
+                );
+
+                actualizarTablaCitas();
+                cargarComboPacientesAtencion();
+                actualizarTablaAtenciones();
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Atención registrada correctamente.\nCódigo: " + registrada.getCodigo(),
+                        "Atención completada",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+
+                jTabbedPane1.setSelectedComponent(jPanel3);
+                seleccionarAtencionEnTabla(registrada.getCodigo());
+                return;
+
+            } catch (RuntimeException ex) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        ex.getMessage(),
+                        "Datos incompletos",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
+        }
+    }
+
+    private void configurarPestanaAtenciones() {
+        jPanel3.removeAll();
+        jPanel3.setLayout(new BorderLayout(0, 8));
+        jPanel3.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+
+        // 1. Cabecera
+        JPanel cabecera = new JPanel();
+        cabecera.setOpaque(false);
+        cabecera.setLayout(new BoxLayout(cabecera, BoxLayout.Y_AXIS));
+
+        JLabel lblTitulo = new JLabel("Atenciones e historial");
+        lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        JLabel lblSubtitulo = new JLabel("Consulta de atenciones por rango de fechas y paciente");
+        lblSubtitulo.setForeground(new Color(153, 153, 153));
+
+        cabecera.add(lblTitulo);
+        cabecera.add(lblSubtitulo);
+        jPanel3.add(cabecera, BorderLayout.NORTH);
+
+        // 2. Barra superior de filtros
+        JPanel contenedorPrincipal = new JPanel(new BorderLayout(0, 8));
+        contenedorPrincipal.setBackground(Color.WHITE);
+        contenedorPrincipal.setBorder(BorderFactory.createEmptyBorder(8, 10, 10, 10));
+
+        txtAtencionDesde = new JTextField(9);
+        txtAtencionHasta = new JTextField(9);
+        cboAtencionPaciente = new JComboBox<>();
+        cboAtencionPaciente.setPreferredSize(new Dimension(250, 26));
+
+        cboAtencionPaciente.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value,
+                    int index, boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                if (value instanceof Paciente p) {
+                    setText(p.getApellidos() + ", " + p.getNombres()
+                            + " · " + ProteccionDatos.enmascararDni(p.getDni()));
+                } else if (value != null) {
+                    setText(value.toString());
+                }
+                return this;
+            }
+        });
+
+        JButton btnBuscarAtencion = new JButton("Buscar");
+        btnBuscarAtencion.setBackground(new Color(29, 152, 149));
+        btnBuscarAtencion.setForeground(Color.WHITE);
+        btnBuscarAtencion.setFont(new Font("Segoe UI", Font.BOLD, 12));
+
+        JButton btnHoyAtencion = new JButton("Hoy");
+        btnHoyAtencion.setFont(new Font("Segoe UI", Font.BOLD, 12));
+
+        lblConteoAtenciones = new JLabel("0 atención(es) · DNI enmascarado");
+        lblConteoAtenciones.setForeground(new Color(120, 120, 120));
+
+        JButton btnRefrescarAtencion = new JButton("Refrescar");
+
+        JPanel filtrosIzq = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        filtrosIzq.setOpaque(false);
+        filtrosIzq.add(new JLabel("Desde:"));
+        filtrosIzq.add(txtAtencionDesde);
+        filtrosIzq.add(new JLabel("Hasta:"));
+        filtrosIzq.add(txtAtencionHasta);
+        filtrosIzq.add(new JLabel("Paciente:"));
+        filtrosIzq.add(cboAtencionPaciente);
+        filtrosIzq.add(btnBuscarAtencion);
+        filtrosIzq.add(btnHoyAtencion);
+
+        JPanel filtrosDer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
+        filtrosDer.setOpaque(false);
+        filtrosDer.add(lblConteoAtenciones);
+        filtrosDer.add(btnRefrescarAtencion);
+
+        JPanel barraFiltros = new JPanel(new BorderLayout());
+        barraFiltros.setOpaque(false);
+        barraFiltros.add(filtrosIzq, BorderLayout.WEST);
+        barraFiltros.add(filtrosDer, BorderLayout.EAST);
+        contenedorPrincipal.add(barraFiltros, BorderLayout.NORTH);
+
+        // 3. Tabla superior + Panel inferior de detalle (JSplitPane responsivo)
+        modeloTablaAtenciones = new DefaultTableModel(
+                new Object[]{"Fecha", "Hora", "Paciente", "Profesional", "Diagnóstico", "Tratamiento"}, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int fila, int columna) {
+                return false;
+            }
+        };
+        tblAtenciones = new JTable(modeloTablaAtenciones);
+        JScrollPane scrollTabla = new JScrollPane(tblAtenciones);
+
+        JPanel panelDetalle = new JPanel(new BorderLayout(0, 4));
+        panelDetalle.setOpaque(false);
+        panelDetalle.setBorder(BorderFactory.createEmptyBorder(6, 0, 0, 0));
+        JLabel lblTituloDetalle = new JLabel("Detalle de la atención");
+        lblTituloDetalle.setForeground(new Color(90, 90, 90));
+
+        txtDetalleAtencion = new JTextArea(4, 40);
+        txtDetalleAtencion.setEditable(false);
+        txtDetalleAtencion.setLineWrap(true);
+        txtDetalleAtencion.setWrapStyleWord(true);
+        txtDetalleAtencion.setText("Seleccione una atención para ver el detalle.");
+
+        panelDetalle.add(lblTituloDetalle, BorderLayout.NORTH);
+        panelDetalle.add(new JScrollPane(txtDetalleAtencion), BorderLayout.CENTER);
+
+        JSplitPane splitAtenciones = new JSplitPane(JSplitPane.VERTICAL_SPLIT, scrollTabla, panelDetalle);
+        splitAtenciones.setResizeWeight(0.75);
+        splitAtenciones.setBorder(null);
+        contenedorPrincipal.add(splitAtenciones, BorderLayout.CENTER);
+
+        jPanel3.add(contenedorPrincipal, BorderLayout.CENTER);
+
+        // 4. Eventos
+        btnBuscarAtencion.addActionListener(e -> actualizarTablaAtenciones());
+        cboAtencionPaciente.addActionListener(e -> actualizarTablaAtenciones());
+
+        btnHoyAtencion.addActionListener(e -> {
+            String hoy = LocalDate.now().format(FORMATO_FECHA);
+            txtAtencionDesde.setText(hoy);
+            txtAtencionHasta.setText(hoy);
+            actualizarTablaAtenciones();
+        });
+
+        btnRefrescarAtencion.addActionListener(e -> {
+            txtAtencionDesde.setText("");
+            txtAtencionHasta.setText("");
+            if (cboAtencionPaciente.getItemCount() > 0) {
+                cboAtencionPaciente.setSelectedIndex(0);
+            }
+            actualizarTablaAtenciones();
+        });
+
+        tblAtenciones.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                mostrarDetalleAtencionSeleccionada();
+            }
+        });
+
+        jTabbedPane1.addChangeListener(e -> {
+            if (jTabbedPane1.getSelectedComponent() == jPanel3) {
+                cargarComboPacientesAtencion();
+                actualizarTablaAtenciones();
+            }
+        });
+
+        cargarComboPacientesAtencion();
+        actualizarTablaAtenciones();
+    }
+
+    private void cargarComboPacientesAtencion() {
+        Object seleccionPrevia = cboAtencionPaciente.getSelectedItem();
+        cboAtencionPaciente.removeAllItems();
+        cboAtencionPaciente.addItem("Todos los pacientes");
+        for (Paciente p : pacienteController.obtenerPacientes()) {
+            cboAtencionPaciente.addItem(p);
+        }
+        if (seleccionPrevia != null) {
+            cboAtencionPaciente.setSelectedItem(seleccionPrevia);
+        }
+    }
+
+    private void actualizarTablaAtenciones() {
+        modeloTablaAtenciones.setRowCount(0);
+
+        LocalDate desde = null;
+        LocalDate hasta = null;
+        try {
+            String txtDesde = txtAtencionDesde.getText().trim();
+            String txtHasta = txtAtencionHasta.getText().trim();
+            if (!txtDesde.isEmpty()) {
+                desde = LocalDate.parse(txtDesde, FORMATO_FECHA);
+            }
+            if (!txtHasta.isEmpty()) {
+                hasta = LocalDate.parse(txtHasta, FORMATO_FECHA);
+            }
+        } catch (DateTimeParseException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Use formato dd/MM/yyyy en las fechas Desde / Hasta (o déjelas vacías).",
+                    "Formato de fecha", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (desde != null && hasta != null && desde.isAfter(hasta)) {
+            JOptionPane.showMessageDialog(this,
+                    "La fecha 'Desde' no puede ser mayor que la fecha 'Hasta'.",
+                    "Rango inválido", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        Object itemPaciente = cboAtencionPaciente.getSelectedItem();
+        Paciente pacienteFiltro = (itemPaciente instanceof Paciente p) ? p : null;
+        final LocalDate fDesde = desde;
+        final LocalDate fHasta = hasta;
+
+        // Filtrado funcional con Streams por rango de fechas y paciente
+        atencionesMostradas = atencionController.obtenerAtenciones().stream()
+                .filter(a -> fDesde == null || !a.getCita().getFecha().isBefore(fDesde))
+                .filter(a -> fHasta == null || !a.getCita().getFecha().isAfter(fHasta))
+                .filter(a -> pacienteFiltro == null
+                        || a.getCita().getPaciente().getDni().equals(pacienteFiltro.getDni()))
+                .sorted(Comparator.comparing((Atencion a) -> a.getCita().getFecha())
+                        .thenComparing(a -> a.getCita().getHora()))
+                .collect(Collectors.toList());
+
+        for (Atencion a : atencionesMostradas) {
+            Cita c = a.getCita();
+            modeloTablaAtenciones.addRow(new Object[]{
+                c.getFecha().format(FORMATO_FECHA),
+                c.getHora().format(FORMATO_HORA),
+                c.getPaciente().getApellidos() + ", " + c.getPaciente().getNombres(),
+                c.getDoctor().getApellidos() + ", " + c.getDoctor().getNombres(),
+                a.getDiagnostico(),
+                a.getIndicaciones()
+            });
+        }
+
+        lblConteoAtenciones.setText(atencionesMostradas.size() + " atención(es) · DNI enmascarado");
+        txtDetalleAtencion.setText("Seleccione una atención para ver el detalle.");
+    }
+
+    private void mostrarDetalleAtencionSeleccionada() {
+        int fila = tblAtenciones.getSelectedRow();
+        if (fila < 0 || fila >= atencionesMostradas.size()) {
+            txtDetalleAtencion.setText("Seleccione una atención para ver el detalle.");
+            return;
+        }
+
+        Atencion a = atencionesMostradas.get(fila);
+        Cita c = a.getCita();
+        Paciente p = c.getPaciente();
+        Doctor d = c.getDoctor();
+        String obs = (a.getObservaciones() == null || a.getObservaciones().isBlank())
+                ? "Sin observaciones adicionales." : a.getObservaciones();
+
+        txtDetalleAtencion.setText(
+                "Atención: " + a.getCodigo() + "  |  Cita origen: " + c.getCodigo()
+                + "  |  Fecha y hora: " + c.getFecha().format(FORMATO_FECHA) + " " + c.getHora().format(FORMATO_HORA) + "\n"
+                + "Paciente: " + p.getApellidos() + ", " + p.getNombres()
+                + " (" + ProteccionDatos.enmascararDni(p.getDni()) + ", " + p.getEdad() + " años, Seguro: " + p.getSeguro() + ")\n"
+                + "Profesional: " + d.obtenerResumen() + "  |  Motivo inicial: " + c.getMotivo() + "\n"
+                + "Diagnóstico: " + a.getDiagnostico() + "\n"
+                + "Observaciones: " + obs + "\n"
+                + "Tratamiento / Indicaciones: " + a.getIndicaciones()
+        );
+        txtDetalleAtencion.setCaretPosition(0);
+    }
+
+    private void seleccionarAtencionEnTabla(String codigoAtencion) {
+        for (int i = 0; i < atencionesMostradas.size(); i++) {
+            if (atencionesMostradas.get(i).getCodigo().equals(codigoAtencion)) {
+                tblAtenciones.setRowSelectionInterval(i, i);
+                break;
+            }
+        }
     }
     
     private void configurarLayoutResponsivo() {
@@ -1243,6 +1700,246 @@ public class FormularioPaciente extends JFrame {
         jPanel2.add(jPanel10, BorderLayout.CENTER);
 
         pack();
+    }
+    
+        private void configurarPestanaReportes() {
+        jPanel4.removeAll();
+        jPanel4.setLayout(new BorderLayout(0, 10));
+        jPanel4.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+
+        // 1. Cabecera con botón de actualización
+        JPanel barraSuperior = new JPanel(new BorderLayout());
+        barraSuperior.setOpaque(false);
+
+        JPanel textosCabecera = new JPanel();
+        textosCabecera.setOpaque(false);
+        textosCabecera.setLayout(new BoxLayout(textosCabecera, BoxLayout.Y_AXIS));
+        JLabel lblTitulo = new JLabel("Reportes e indicadores");
+        lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        JLabel lblSubtitulo = new JLabel("Consolidado operativo mediante programación funcional (Streams) y datos protegidos");
+        lblSubtitulo.setForeground(new Color(153, 153, 153));
+        textosCabecera.add(lblTitulo);
+        textosCabecera.add(lblSubtitulo);
+
+        JButton btnActualizar = new JButton("Actualizar indicadores");
+        btnActualizar.setBackground(new Color(29, 152, 149));
+        btnActualizar.setForeground(Color.WHITE);
+        btnActualizar.setFont(new Font("Segoe UI", Font.BOLD, 12));
+
+        JPanel panelBoton = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 8));
+        panelBoton.setOpaque(false);
+        panelBoton.add(btnActualizar);
+
+        barraSuperior.add(textosCabecera, BorderLayout.WEST);
+        barraSuperior.add(panelBoton, BorderLayout.EAST);
+        jPanel4.add(barraSuperior, BorderLayout.NORTH);
+
+        // 2. Cuerpo central: Tarjetas KPI + Tablas + Resumen
+        JPanel cuerpo = new JPanel(new BorderLayout(0, 10));
+        cuerpo.setOpaque(false);
+
+        // 2A. Fila de 4 tarjetas KPI
+        JPanel filaKpis = new JPanel(new GridLayout(1, 4, 12, 0));
+        filaKpis.setOpaque(false);
+
+        lblKpiPacientesValor = new JLabel("0");
+        lblKpiPacientesSub = new JLabel("Edad promedio: 0.0 años");
+        filaKpis.add(crearTarjetaKpi("Pacientes registrados", lblKpiPacientesValor,
+                lblKpiPacientesSub, new Color(6, 75, 72)));
+
+        lblKpiProgramadasValor = new JLabel("0");
+        lblKpiProgramadasSub = new JLabel("De 0 cita(s) totales");
+        filaKpis.add(crearTarjetaKpi("Citas programadas", lblKpiProgramadasValor,
+                lblKpiProgramadasSub, new Color(30, 90, 150)));
+
+        lblKpiAtendidasValor = new JLabel("0");
+        JLabel lblSubAtendidas = new JLabel("Consultas con atención cerrada");
+        filaKpis.add(crearTarjetaKpi("Atenciones realizadas", lblKpiAtendidasValor,
+                lblSubAtendidas, new Color(20, 120, 60)));
+
+        lblKpiCanceladasValor = new JLabel("0");
+        JLabel lblSubCanceladas = new JLabel("Citas anuladas / reprogramables");
+        filaKpis.add(crearTarjetaKpi("Citas canceladas", lblKpiCanceladasValor,
+                lblSubCanceladas, new Color(165, 45, 35)));
+
+        cuerpo.add(filaKpis, BorderLayout.NORTH);
+
+        // 2B. Dos tablas comparativas en paralelo
+        JPanel panelTablas = new JPanel(new GridLayout(1, 2, 12, 0));
+        panelTablas.setOpaque(false);
+
+        modeloReporteEspecialidades = new DefaultTableModel(
+                new Object[]{"Especialidad", "Atenciones", "% Participación"}, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int fila, int columna) {
+                return false;
+            }
+        };
+        JTable tblRepEsp = new JTable(modeloReporteEspecialidades);
+        JPanel cardEsp = new JPanel(new BorderLayout(0, 6));
+        cardEsp.setBackground(Color.WHITE);
+        cardEsp.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        JLabel lblTitEsp = new JLabel("Atenciones realizadas por especialidad");
+        lblTitEsp.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        cardEsp.add(lblTitEsp, BorderLayout.NORTH);
+        cardEsp.add(new JScrollPane(tblRepEsp), BorderLayout.CENTER);
+
+        modeloReporteDoctores = new DefaultTableModel(
+                new Object[]{"Profesional", "Total citas", "Atendidas", "Programadas"}, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int fila, int columna) {
+                return false;
+            }
+        };
+        JTable tblRepDoc = new JTable(modeloReporteDoctores);
+        JPanel cardDoc = new JPanel(new BorderLayout(0, 6));
+        cardDoc.setBackground(Color.WHITE);
+        cardDoc.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        JLabel lblTitDoc = new JLabel("Carga de citas por profesional médico");
+        lblTitDoc.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        cardDoc.add(lblTitDoc, BorderLayout.NORTH);
+        cardDoc.add(new JScrollPane(tblRepDoc), BorderLayout.CENTER);
+
+        panelTablas.add(cardEsp);
+        panelTablas.add(cardDoc);
+        cuerpo.add(panelTablas, BorderLayout.CENTER);
+
+        // 2C. Panel inferior de resumen ejecutivo copiable
+        JPanel panelResumen = new JPanel(new BorderLayout(8, 6));
+        panelResumen.setBackground(Color.WHITE);
+        panelResumen.setBorder(BorderFactory.createEmptyBorder(8, 10, 10, 10));
+
+        JPanel barraResumen = new JPanel(new BorderLayout());
+        barraResumen.setOpaque(false);
+        JLabel lblTitResumen = new JLabel("Resumen consolidado de gestión (sin exposición de datos personales)");
+        lblTitResumen.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        JButton btnCopiarResumen = new JButton("Copiar resumen");
+        barraResumen.add(lblTitResumen, BorderLayout.WEST);
+        barraResumen.add(btnCopiarResumen, BorderLayout.EAST);
+
+        txtResumenConsolidado = new JTextArea(4, 50);
+        txtResumenConsolidado.setEditable(false);
+        txtResumenConsolidado.setLineWrap(true);
+        txtResumenConsolidado.setWrapStyleWord(true);
+
+        panelResumen.add(barraResumen, BorderLayout.NORTH);
+        panelResumen.add(new JScrollPane(txtResumenConsolidado), BorderLayout.CENTER);
+        cuerpo.add(panelResumen, BorderLayout.SOUTH);
+
+        jPanel4.add(cuerpo, BorderLayout.CENTER);
+
+        // 3. Eventos
+        btnActualizar.addActionListener(e -> actualizarPestanaReportes());
+        btnCopiarResumen.addActionListener(e -> {
+            StringSelection sel = new StringSelection(txtResumenConsolidado.getText());
+            Toolkit.getDefaultToolkit().getSystemClipboard().setContents(sel, null);
+            JOptionPane.showMessageDialog(this,
+                    "Resumen copiado al portapapeles.",
+                    "Reporte listo", JOptionPane.INFORMATION_MESSAGE);
+        });
+
+        jTabbedPane1.addChangeListener(e -> {
+            if (jTabbedPane1.getSelectedComponent() == jPanel4) {
+                actualizarPestanaReportes();
+            }
+        });
+
+        actualizarPestanaReportes();
+    }
+
+    private JPanel crearTarjetaKpi(String titulo, JLabel lblValor, JLabel lblSub, Color colorValor) {
+        JPanel card = new JPanel();
+        card.setBackground(Color.WHITE);
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(230, 230, 230)),
+                BorderFactory.createEmptyBorder(10, 14, 10, 14)
+        ));
+
+        JLabel lblTit = new JLabel(titulo);
+        lblTit.setForeground(new Color(110, 110, 110));
+        lblTit.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+
+        lblValor.setForeground(colorValor);
+        lblValor.setFont(new Font("Segoe UI", Font.BOLD, 26));
+
+        lblSub.setForeground(new Color(140, 140, 140));
+        lblSub.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+
+        card.add(lblTit);
+        card.add(lblValor);
+        card.add(lblSub);
+        return card;
+    }
+
+    private void actualizarPestanaReportes() {
+        int totalPacientes = pacienteController.obtenerPacientes().size();
+        double edadPromedio = reporteController.calcularEdadPromedioPacientes();
+
+        List<Cita> todasLasCitas = citaController.obtenerCitas();
+        int totalCitas = todasLasCitas.size();
+        int programadas = reporteController.filtrarCitasPorEstado(Cita.ESTADO_PROGRAMADA).size();
+        int atendidas = reporteController.filtrarCitasPorEstado(Cita.ESTADO_ATENDIDA).size();
+        int canceladas = reporteController.filtrarCitasPorEstado(Cita.ESTADO_CANCELADA).size();
+        int totalAtenciones = atencionController.obtenerAtenciones().size();
+
+        // Actualizar tarjetas KPI
+        lblKpiPacientesValor.setText(String.valueOf(totalPacientes));
+        lblKpiPacientesSub.setText(String.format("Edad promedio: %.1f años", edadPromedio));
+        lblKpiProgramadasValor.setText(String.valueOf(programadas));
+        lblKpiProgramadasSub.setText("De " + totalCitas + " cita(s) totales");
+        lblKpiAtendidasValor.setText(String.valueOf(totalAtenciones));
+        lblKpiCanceladasValor.setText(String.valueOf(canceladas));
+
+        // Tabla 1: Atenciones por especialidad
+        modeloReporteEspecialidades.setRowCount(0);
+        Map<String, Long> porEspecialidad = reporteController.contarAtencionesPorEspecialidad();
+        for (Especialidad esp : especialidadController.obtenerEspecialidades()) {
+            long cant = porEspecialidad.getOrDefault(esp.getNombre(), 0L);
+            double porcentaje = (totalAtenciones == 0) ? 0.0 : (cant * 100.0 / totalAtenciones);
+            modeloReporteEspecialidades.addRow(new Object[]{
+                esp.getNombre(),
+                cant,
+                String.format("%.1f%%", porcentaje)
+            });
+        }
+
+        // Tabla 2: Citas por profesional
+        modeloReporteDoctores.setRowCount(0);
+        Map<String, Long> porDoctor = reporteController.contarCitasPorDoctor();
+        for (Doctor d : doctorController.obtenerDoctores()) {
+            long totalDoc = porDoctor.getOrDefault(d.obtenerResumen(), 0L);
+            long atendidasDoc = todasLasCitas.stream()
+                    .filter(c -> c.getDoctor().getCodigo().equals(d.getCodigo()))
+                    .filter(c -> Cita.ESTADO_ATENDIDA.equalsIgnoreCase(c.getEstado()))
+                    .count();
+            long progDoc = todasLasCitas.stream()
+                    .filter(c -> c.getDoctor().getCodigo().equals(d.getCodigo()))
+                    .filter(Cita::estaProgramada)
+                    .count();
+
+            modeloReporteDoctores.addRow(new Object[]{
+                "Dr(a). " + d.getApellidos() + ", " + d.getNombres() + " (" + d.getEspecialidad().getNombre() + ")",
+                totalDoc,
+                atendidasDoc,
+                progDoc
+            });
+        }
+
+        // Resumen consolidado
+        txtResumenConsolidado.setText(String.format(
+                "REPORTE CONSOLIDADO - CENTRO DE SALUD RURAL SANTA ROSA (%s)%n"
+                + "• Padrón activo: %d paciente(s) registrado(s) | Edad promedio del establecimiento: %.1f años.%n"
+                + "• Gestión de citas: %d registrada(s) (%d programada(s), %d atendida(s), %d cancelada(s)).%n"
+                + "• Historial clínico: %d atención(es) efectiva(s) vinculada(s) a sus citas previas (datos protegidos conforme a Ley N.° 29733).",
+                LocalDate.now().format(FORMATO_FECHA),
+                totalPacientes, edadPromedio,
+                totalCitas, programadas, atendidas, canceladas,
+                totalAtenciones
+        ));
+        txtResumenConsolidado.setCaretPosition(0);
     }
 }
 
