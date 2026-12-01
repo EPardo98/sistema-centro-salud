@@ -3,61 +3,90 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package vista;
-import modelo.Paciente;
-import modelo.Paciente;
+
 import controllers.PacienteController;
-import controllers.PacienteController;
-import java.awt.event.ActionEvent;
+import controllers.ReporteController;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.List;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
-/**
- *
- * @author elias
- */
+import modelo.Paciente;
+
 public class FormularioPaciente extends JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FormularioPaciente.class.getName());
-    private PacienteController pacienteController;
-    private DefaultTableModel modeloTabla;
-    /**
-     * Creates new form Gui
-     */
+
+    private static final java.util.logging.Logger logger =
+            java.util.logging.Logger.getLogger(FormularioPaciente.class.getName());
+    private static final DateTimeFormatter FORMATO_FECHA =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    private final PacienteController pacienteController;
+    private final ReporteController reporteController;
+    private DefaultTableModel modeloTablaPacientes;
+
     public FormularioPaciente() {
         initComponents();
-        pacienteController = new PacienteController();
-        configurarTabla();
-        txtCodigo.setEditable(false);
-        btnRegistrar.addActionListener(this::btnRegistrarActionPerformed);
+        setTitle("SIGES - Rural | Centro de Salud Santa Rosa");
+        setLocationRelativeTo(null);
+
+        this.pacienteController = new PacienteController();
+        this.reporteController = new ReporteController();
+
+        configurarTablaPacientes();
+        configurarEventosPacientes();
+        actualizarTablaPacientes();
     }
-    
-    private void configurarTabla() {
-        modeloTabla = new DefaultTableModel(
-        new Object[]{"Código", "DNI", "Nombres",
-                     "Apellidos", "Edad", "Dirección"}, 0
+
+    private void configurarTablaPacientes() {
+        modeloTablaPacientes = new DefaultTableModel(
+                new Object[]{"Código", "DNI", "Nombres", "Apellidos", "Edad", "Sexo", "Teléfono", "Seguro"}, 0
         ) {
             @Override
             public boolean isCellEditable(int fila, int columna) {
                 return false;
             }
         };
-        tblPacientes.setModel(modeloTabla);
+        tblPacientes.setModel(modeloTablaPacientes);
     }
-    
-    private void actualizarTabla() {
-        modeloTabla.setRowCount(0);
-        for (Paciente paciente : pacienteController.obtenerPacientes()) {
-            modeloTabla.addRow(new Object[]{
-                paciente.getCodigo(),
-                paciente.getDni(),
-                paciente.getNombres(),
-                paciente.getApellidos(),
-                paciente.getEdad(),
-                paciente.getDireccion()
-            });
+
+    private void configurarEventosPacientes() {
+        // Evento clic en botón "Guardar paciente"
+        jButton1.addActionListener(e -> guardarPaciente());
+
+        // Evento clic en botón "Limpiar"
+        jButton2.addActionListener(e -> limpiarFormularioPaciente());
+
+        // Evento de escritura en tiempo real en campo "Buscar"
+        txtBuscarPacientes.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                actualizarTablaPacientes();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                actualizarTablaPacientes();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                actualizarTablaPacientes();
+            }
+        });
+    }
+
+    private void actualizarTablaPacientes() {
+        modeloTablaPacientes.setRowCount(0);
+        String filtro = txtBuscarPacientes.getText();
+        List<Object[]> filas = reporteController.obtenerFilasPacientesProtegidas(filtro);
+        for (Object[] fila : filas) {
+            modeloTablaPacientes.addRow(fila);
         }
     }
-    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -82,19 +111,19 @@ public class FormularioPaciente extends JFrame {
         jLabel13 = new javax.swing.JLabel();
         jButton1 = new javax.swing.JButton();
         jButton2 = new javax.swing.JButton();
-        jTextField2 = new javax.swing.JTextField();
-        jTextField3 = new javax.swing.JTextField();
-        jTextField4 = new javax.swing.JTextField();
-        jTextField5 = new javax.swing.JTextField();
-        jComboBox1 = new javax.swing.JComboBox<>();
-        jTextField6 = new javax.swing.JTextField();
-        jTextField7 = new javax.swing.JTextField();
-        jTextField8 = new javax.swing.JTextField();
+        txtDni = new javax.swing.JTextField();
+        txtNombres = new javax.swing.JTextField();
+        textApellidos = new javax.swing.JTextField();
+        txtNacimiento = new javax.swing.JTextField();
+        cboSexo = new javax.swing.JComboBox<>();
+        txtTelefono = new javax.swing.JTextField();
+        txtDireccion = new javax.swing.JTextField();
+        cboSeguro = new javax.swing.JComboBox<>();
         jPanel7 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        tblPacientes = new javax.swing.JTable();
         jLabel3 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        txtBuscarPacientes = new javax.swing.JTextField();
         jPanel8 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
@@ -145,48 +174,51 @@ public class FormularioPaciente extends JFrame {
         jButton2.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         jButton2.setText("Limpiar");
 
-        jTextField3.addActionListener(this::jTextField3ActionPerformed);
+        txtNombres.addActionListener(this::txtNombresActionPerformed);
 
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Femenino", "Masculino" }));
+        cboSexo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Femenino", "Masculino" }));
+
+        cboSeguro.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "SIS", "EsSalud", "Privado", "Sin seguro" }));
 
         javax.swing.GroupLayout jPanel6Layout = new javax.swing.GroupLayout(jPanel6);
         jPanel6.setLayout(jPanel6Layout);
         jPanel6Layout.setHorizontalGroup(
             jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel6Layout.createSequentialGroup()
-                .addGap(16, 16, 16)
                 .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel6Layout.createSequentialGroup()
-                            .addComponent(jLabel12, javax.swing.GroupLayout.PREFERRED_SIZE, 142, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jLabel13))
-                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel6Layout.createSequentialGroup()
-                            .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addComponent(jLabel4)
-                                .addComponent(jLabel5)
-                                .addComponent(jLabel6)
-                                .addComponent(jLabel7)
-                                .addComponent(jLabel8)
-                                .addComponent(jLabel9)
-                                .addComponent(jLabel10)
-                                .addComponent(jLabel11))
-                            .addGap(23, 23, 23)
-                            .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addComponent(jTextField2)
-                                .addComponent(jTextField3)
-                                .addComponent(jTextField4)
-                                .addComponent(jTextField5)
-                                .addComponent(jComboBox1, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(jTextField6)
-                                .addComponent(jTextField7)
-                                .addComponent(jTextField8))))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel6Layout.createSequentialGroup()
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 55, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(71, 71, 71)
                         .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 137, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 137, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(54, 54, 54)))
+                        .addGap(54, 54, 54))
+                    .addGroup(jPanel6Layout.createSequentialGroup()
+                        .addGap(16, 16, 16)
+                        .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel6Layout.createSequentialGroup()
+                                .addComponent(jLabel12, javax.swing.GroupLayout.PREFERRED_SIZE, 142, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jLabel13))
+                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel6Layout.createSequentialGroup()
+                                .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel4)
+                                    .addComponent(jLabel5)
+                                    .addComponent(jLabel6)
+                                    .addComponent(jLabel7)
+                                    .addComponent(jLabel8)
+                                    .addComponent(jLabel9)
+                                    .addComponent(jLabel10)
+                                    .addComponent(jLabel11))
+                                .addGap(23, 23, 23)
+                                .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(txtDni)
+                                    .addComponent(txtNombres)
+                                    .addComponent(textApellidos)
+                                    .addComponent(txtNacimiento)
+                                    .addComponent(cboSexo, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(txtTelefono)
+                                    .addComponent(txtDireccion)
+                                    .addComponent(cboSeguro, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))))
                 .addGap(18, 18, 18))
         );
         jPanel6Layout.setVerticalGroup(
@@ -199,45 +231,45 @@ public class FormularioPaciente extends JFrame {
                 .addGap(18, 18, 18)
                 .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel4)
-                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(txtDni, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel5)
-                    .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(txtNombres, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel6)
-                    .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(textApellidos, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel7)
-                    .addComponent(jTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(txtNacimiento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel8)
-                    .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(cboSexo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel9)
-                    .addComponent(jTextField6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(txtTelefono, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel10)
-                    .addComponent(jTextField7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(txtDireccion, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel11)
-                    .addComponent(jTextField8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(cboSeguro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jButton1)
                     .addComponent(jButton2))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(21, Short.MAX_VALUE))
         );
 
         jPanel7.setBackground(new java.awt.Color(255, 255, 255));
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        tblPacientes.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -248,7 +280,7 @@ public class FormularioPaciente extends JFrame {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane1.setViewportView(jTable1);
+        jScrollPane1.setViewportView(tblPacientes);
 
         jLabel3.setText("Buscar:");
 
@@ -263,7 +295,7 @@ public class FormularioPaciente extends JFrame {
                     .addGroup(jPanel7Layout.createSequentialGroup()
                         .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 228, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(txtBuscarPacientes, javax.swing.GroupLayout.PREFERRED_SIZE, 228, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(16, Short.MAX_VALUE))
         );
         jPanel7Layout.setVerticalGroup(
@@ -272,7 +304,7 @@ public class FormularioPaciente extends JFrame {
                 .addContainerGap(10, Short.MAX_VALUE)
                 .addGroup(jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel3)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(txtBuscarPacientes, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 359, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
@@ -432,9 +464,9 @@ public class FormularioPaciente extends JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jTextField3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField3ActionPerformed
+    private void txtNombresActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNombresActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField3ActionPerformed
+    }//GEN-LAST:event_txtNombresActionPerformed
     
     /**
      * @param args the command line arguments
@@ -462,9 +494,10 @@ public class FormularioPaciente extends JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JComboBox<String> cboSeguro;
+    private javax.swing.JComboBox<String> cboSexo;
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
-    private javax.swing.JComboBox<String> jComboBox1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
@@ -493,65 +526,73 @@ public class FormularioPaciente extends JFrame {
     private javax.swing.JPanel jPanel8;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTabbedPane jTabbedPane1;
-    private javax.swing.JTable jTable1;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JTextField jTextField3;
-    private javax.swing.JTextField jTextField4;
-    private javax.swing.JTextField jTextField5;
-    private javax.swing.JTextField jTextField6;
-    private javax.swing.JTextField jTextField7;
-    private javax.swing.JTextField jTextField8;
+    private javax.swing.JTable tblPacientes;
+    private javax.swing.JTextField textApellidos;
+    private javax.swing.JTextField txtBuscarPacientes;
+    private javax.swing.JTextField txtDireccion;
+    private javax.swing.JTextField txtDni;
+    private javax.swing.JTextField txtNacimiento;
+    private javax.swing.JTextField txtNombres;
+    private javax.swing.JTextField txtTelefono;
     // End of variables declaration//GEN-END:variables
 
-    private void btnRegistrarActionPerformed(java.awt.event.ActionEvent evt) {
+    private void guardarPaciente() {
         try {
-            // Obtener los datos del formulario
             String dni = txtDni.getText();
             String nombres = txtNombres.getText();
-            String apellidos = txtApellidos.getText();
+            String apellidos = textApellidos.getText();
+            String textoFecha = txtNacimiento.getText().trim();
+            String sexo = (String) cboSexo.getSelectedItem();
+            String telefono = txtTelefono.getText();
             String direccion = txtDireccion.getText();
+            String seguro = cboSeguro.getSelectedItem().toString();
 
-            // Convertir la edad a entero
-            int edad = Integer.parseInt(txtEdad.getText().trim());
+            if (textoFecha.isEmpty()) {
+                throw new IllegalArgumentException("Debe ingresar la fecha de nacimiento (dd/MM/yyyy).");
+            }
+            LocalDate fechaNacimiento = LocalDate.parse(textoFecha, FORMATO_FECHA);
 
-            // Registrar paciente mediante el controlador
-            Paciente paciente = pacienteController.registrarPaciente(
-                dni, nombres, apellidos, edad, direccion
+            Paciente registrado = pacienteController.registrarPaciente(
+                    dni, nombres, apellidos, fechaNacimiento, sexo, telefono, direccion, seguro
             );
 
-            // Mostrar codigo generado
-            txtCodigo.setText(paciente.getCodigo());
-
-            // Actualizar tabla
-            actualizarTabla();
-
-            // Mostrar confirmacion
-            JOptionPane.showMessageDialog(
-                this,
-                "Paciente registrado correctamente.\nCódigo: " + paciente.getCodigo(),
-                "Registro exitoso",
-                JOptionPane.INFORMATION_MESSAGE
-            );
-        } catch (NumberFormatException e) {
+            actualizarTablaPacientes();
+            limpiarFormularioPaciente();
 
             JOptionPane.showMessageDialog(
-                this,
-                "La edad debe ser un número entero.",
-                "Error de datos",
-                JOptionPane.ERROR_MESSAGE
+                    this,
+                    "Paciente registrado correctamente.\n" + registrado.obtenerResumen(),
+                    "Registro exitoso",
+                    JOptionPane.INFORMATION_MESSAGE
             );
 
-        txtEdad.requestFocus();
-
-        } catch (IllegalArgumentException e) {
-
+        } catch (DateTimeParseException ex) {
             JOptionPane.showMessageDialog(
-                this,
-                e.getMessage(),
-                "Error de validación",
-                JOptionPane.ERROR_MESSAGE
+                    this,
+                    "Formato de fecha inválido. Use dd/MM/yyyy (ejemplo: 15/05/1995).",
+                    "Error de formato",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            txtNacimiento.requestFocus();
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    ex.getMessage(),
+                    "Error de validación",
+                    JOptionPane.ERROR_MESSAGE
             );
         }
+    }
+
+    private void limpiarFormularioPaciente() {
+        txtDni.setText("");
+        txtNombres.setText("");
+        textApellidos.setText("");
+        txtNacimiento.setText("");
+        cboSexo.setSelectedIndex(0);
+        txtTelefono.setText("");
+        txtDireccion.setText("");
+        cboSeguro.setSelectedIndex(0);
+        txtDni.requestFocus();
     }
 }
